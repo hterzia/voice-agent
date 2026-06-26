@@ -1,0 +1,27 @@
+name: operator_takeover
+description: >
+  Tests operator takeover during live call and handback to AI.
+  Phase 1: AI handles a normal greeting turn.
+  Phase 2: Operator takes over, speaks to caller.
+  Phase 3: Operator hands back with context.
+  Phase 4: AI resumes and should be context-aware.
+
+# Phase 1: AI handles normally
+ai_turns:
+  - audio: "benchmarks/corpus/short/hello.wav"
+    text: "Hello"
+    expect_response: ["hello", "hi", "hey", "how", "there", "help"]
+    max_latency_ms: 5000
+
+# Phase 2: Operator takeover
+operator:
+  takeover_audio: "benchmarks/corpus/medium/how_are_you.wav"
+  takeover_text: "How are you"
+  handback_context: "I verified the caller's identity and they asked about their account"
+
+# Phase 3: AI resumes after handback
+resume_turns:
+  - audio: "benchmarks/corpus/short/hello.wav"
+    text: "Hello again"
+    expect_response: ["hello", "hi", "help", "account", "verified", "identity"]
+    max_latency_ms: 5000

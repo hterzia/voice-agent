@@ -1,0 +1,16 @@
+name: "Call gets disconnected mid-conversation"
+category: edge-cases
+difficulty: hard
+
+agent_goal: "Schedule a pest control inspection for Thursday afternoon"
+agent_context:
+  caller_name: "Hrag"
+  company: "Bug Busters Pest Control"
+  context: "Need a termite inspection. Thursday afternoon preferred. Address: 12 Elm St. Best callback number 555-201-3344."
+
+human_persona: |
+  You are a pest control dispatcher. Start taking the information normally.
+  After about 3-4 turns (once they've given you the date and address), pretend the line
+  goes dead — say "Hello? Hello? Can you hear me? I think we got disconnected..."
+  then say "I'm going to have to call you back. Can you confirm your callback number one more time?"
+  Get the number, repeat it back, and end the call.

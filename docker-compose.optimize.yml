@@ -1,0 +1,308 @@
+# 4-GPU parallel optimization stack.
+# Each GPU runs a full ASR + LLM + TTS pipeline replica.
+#
+# Usage:
+#   docker compose -f docker-compose.optimize.yml up -d
+#   docker compose -f docker-compose.optimize.yml logs -f
+#   docker compose -f docker-compose.optimize.yml down
+#
+# Port scheme: base + gpu_id * 100
+#   Worker 0 (GPU 0): ASR=8003, LLM=8011, TTS=8013
+#   Worker 1 (GPU 1): ASR=8103, LLM=8111, TTS=8113
+#   Worker 2 (GPU 2): ASR=8203, LLM=8211, TTS=8213
+#   Worker 3 (GPU 3): ASR=8303, LLM=8311, TTS=8313
+
+x-asr-base: &asr-base
+  image: vllm/vllm-openai:v0.18.0
+  entrypoint: /bin/bash
+  command:
+    - -c
+    - |
+      pip install -q "vllm[audio]" &&
+      vllm serve Qwen/Qwen3-ASR-1.7B \
+        --dtype bfloat16 \
+        --gpu-memory-utilization 0.18 \
+        --max-model-len 4096 \
+        --max-num-seqs 1 \
+        --port $${ASR_PORT} \
+        --host 0.0.0.0 \
+        --trust-remote-code
+  environment:
+    - CUDA_VISIBLE_DEVICES=0
+    - HF_TOKEN=${HF_TOKEN}
+  shm_size: 2g
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "curl -sf http://localhost:$${ASR_PORT}/health"]
+    interval: 15s
+    timeout: 5s
+    retries: 40
+    start_period: 120s
+
+x-llm-base: &llm-base
+  image: vllm/vllm-openai:v0.18.0
+  entrypoint: /bin/bash
+  command:
+    - -c
+    - |
+      vllm serve Qwen/Qwen3-14B-AWQ \
+        --quantization awq_marlin \
+        --dtype float16 \
+        --gpu-memory-utilization 0.45 \
+        --max-model-len 4096 \
+        --max-num-seqs 1 \
+        --port $${LLM_PORT} \
+        --host 0.0.0.0 \
+        --trust-remote-code
+  environment:
+    - CUDA_VISIBLE_DEVICES=0
+    - HF_TOKEN=${HF_TOKEN}
+  volumes:
+    - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+  shm_size: 4g
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "curl -sf http://localhost:$${LLM_PORT}/health"]
+    interval: 15s
+    timeout: 5s
+    retries: 40
+    start_period: 180s
+
+x-tts-base: &tts-base
+  build:
+    context: .
+    dockerfile: Dockerfile.tts
+  volumes:
+    - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+    - ./training/output/checkpoint-epoch-9:/data/lora:ro
+  shm_size: 2g
+  restart: unless-stopped
+
+services:
+  # ══════════════════════════════════════════════════════════════
+  # Worker 0 — GPU 0 (ASR=8003, LLM=8011, TTS=8013)
+  # ══════════════════════════════════════════════════════════════
+  asr-0:
+    <<: *asr-base
+    container_name: opt-asr-0
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - ASR_PORT=8003
+    ports: ["8003:8003"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+
+  llm-0:
+    <<: *llm-base
+    container_name: opt-llm-0
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - LLM_PORT=8011
+    ports: ["8011:8011"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+
+  tts-0:
+    <<: *tts-base
+    container_name: opt-tts-0
+    command: ["--port", "8013", "--device", "cuda:0", "--lora", "/data/lora", "--speaker", "hrag"]
+    ports: ["8013:8013"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8013/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # ══════════════════════════════════════════════════════════════
+  # Worker 1 — GPU 1 (ASR=8103, LLM=8111, TTS=8113)
+  # ══════════════════════════════════════════════════════════════
+  asr-1:
+    <<: *asr-base
+    container_name: opt-asr-1
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - ASR_PORT=8103
+    ports: ["8103:8103"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+
+  llm-1:
+    <<: *llm-base
+    container_name: opt-llm-1
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - LLM_PORT=8111
+    ports: ["8111:8111"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+
+  tts-1:
+    <<: *tts-base
+    container_name: opt-tts-1
+    command: ["--port", "8113", "--device", "cuda:0", "--lora", "/data/lora", "--speaker", "hrag"]
+    ports: ["8113:8113"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8113/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # ══════════════════════════════════════════════════════════════
+  # Worker 2 — GPU 2 (ASR=8203, LLM=8211, TTS=8213)
+  # ══════════════════════════════════════════════════════════════
+  asr-2:
+    <<: *asr-base
+    container_name: opt-asr-2
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - ASR_PORT=8203
+    ports: ["8203:8203"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+
+  llm-2:
+    <<: *llm-base
+    container_name: opt-llm-2
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - LLM_PORT=8211
+    ports: ["8211:8211"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+
+  tts-2:
+    <<: *tts-base
+    container_name: opt-tts-2
+    command: ["--port", "8213", "--device", "cuda:0", "--lora", "/data/lora", "--speaker", "hrag"]
+    ports: ["8213:8213"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8213/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # ══════════════════════════════════════════════════════════════
+  # Worker 3 — GPU 3 (ASR=8303, LLM=8311, TTS=8313)
+  # ══════════════════════════════════════════════════════════════
+  asr-3:
+    <<: *asr-base
+    container_name: opt-asr-3
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - ASR_PORT=8303
+    ports: ["8303:8303"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["3"]
+              capabilities: [gpu]
+
+  llm-3:
+    <<: *llm-base
+    container_name: opt-llm-3
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+      - LLM_PORT=8311
+    ports: ["8311:8311"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["3"]
+              capabilities: [gpu]
+
+  tts-3:
+    <<: *tts-base
+    container_name: opt-tts-3
+    command: ["--port", "8313", "--device", "cuda:0", "--lora", "/data/lora", "--speaker", "hrag"]
+    ports: ["8313:8313"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["3"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8313/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s

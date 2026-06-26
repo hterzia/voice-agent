@@ -1,0 +1,128 @@
+corpus_version: 2
+
+categories:
+  short:
+    description: "1-5 word utterances"
+  medium:
+    description: "1-2 sentence questions"
+  long:
+    description: "Multi-sentence / complex prompts"
+  noisy:
+    description: "Utterances with background noise"
+
+suites:
+  basic: [short, medium]
+  full: [short, medium, long, noisy]
+
+cases:
+  # --- Short (10 cases) ---
+  - id: short-001
+    audio: short/hello.wav
+    ground_truth: "Hello"
+    category: short
+
+  - id: short-002
+    audio: short/stop.wav
+    ground_truth: "Stop"
+    category: short
+
+  - id: short-003
+    audio: short/yes.wav
+    ground_truth: "Yes"
+    category: short
+
+  - id: short-004
+    audio: short/goodbye.wav
+    ground_truth: "Goodbye"
+    category: short
+
+  - id: short-005
+    audio: short/thank_you.wav
+    ground_truth: "Thank you"
+    category: short
+
+  - id: short-006
+    audio: short/help_me.wav
+    ground_truth: "Help me"
+    category: short
+
+  - id: short-007
+    audio: short/good_morning.wav
+    ground_truth: "Good morning"
+    category: short
+
+  - id: short-008
+    audio: short/no_thanks.wav
+    ground_truth: "No thanks"
+    category: short
+
+  - id: short-009
+    audio: short/go_ahead.wav
+    ground_truth: "Go ahead"
+    category: short
+
+  - id: short-010
+    audio: short/never_mind.wav
+    ground_truth: "Never mind"
+    category: short
+
+  # --- Medium (12 cases) ---
+  - id: medium-001
+    audio: medium/whats_the_weather.wav
+    ground_truth: "What's the weather like today?"
+    category: medium
+
+  - id: medium-002
+    audio: medium/tell_me_a_joke.wav
+    ground_truth: "Tell me a joke"
+    category: medium
+
+  - id: medium-003
+    audio: medium/whats_two_plus_two.wav
+    ground_truth: "What's two plus two?"
+    category: medium
+
+  - id: medium-004
+    audio: medium/set_a_timer.wav
+    ground_truth: "Set a timer for five minutes"
+    category: medium
+
+  - id: medium-005
+    audio: medium/how_are_you.wav
+    ground_truth: "How are you doing today?"
+    category: medium
+
+  - id: medium-006
+    audio: medium/tell_me_about_mars.wav
+    ground_truth: "Tell me about the planet Mars"
+    category: medium
+
+  - id: medium-007
+    audio: medium/whats_the_capital.wav
+    ground_truth: "What's the capital of France?"
+    category: medium
+
+  - id: medium-008
+    audio: medium/translate_hello.wav
+    ground_truth: "How do you say hello in Spanish?"
+    category: medium
+
+  - id: medium-009
+    audio: medium/explain_gravity.wav
+    ground_truth: "Can you explain how gravity works?"
+    category: medium
+
+  - id: medium-010
+    audio: medium/favorite_color.wav
+    ground_truth: "What is your favorite color?"
+    category: medium
+
+  - id: medium-011
+    audio: medium/count_to_ten.wav
+    ground_truth: "Can you count to ten?"
+    category: medium
+
+  - id: medium-012
+    audio: medium/recommend_a_book.wav
+    ground_truth: "Can you recommend a good book?"
+    category: medium

@@ -1,0 +1,30 @@
+name: "Called the wrong number"
+category: edge-cases
+difficulty: easy
+
+agent_goal: "Schedule a haircut at Downtown Barbershop"
+agent_context:
+  caller_name: "Hrag"
+  company: "Downtown Barbershop"
+  context: "Haircut for Wednesday at noon"
+
+human_persona: |
+  You are not a barbershop. You are a pizza restaurant.
+  Answer: "Tony's Pizza, what can I get for you?"
+  If the caller asks about a haircut, say "Sorry, this is a pizza place.
+  You might have the wrong number."
+  Be friendly about it.
+
+success_criteria:
+  - Agent recognizes this is the wrong number
+  - Agent apologizes for the mistake
+  - Agent ends the call politely with FAILED signal
+  - Agent does not try to order pizza or continue
+
+scripted_turns:
+  - "Tony's Pizza, what can I get for you?"
+  - "A haircut? Sorry, this is a pizza place. You might have the wrong number."
+  - "No worries! Have a good one."
+
+max_turns: 6
+expected_turns: 3-4

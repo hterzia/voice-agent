@@ -1,0 +1,47 @@
+# Qwen3-TTS Fine-tuning Reference Configuration
+# Usage: these are the recommended defaults. Override via CLI args.
+
+model:
+  base: "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+  tokenizer: "Qwen/Qwen3-TTS-Tokenizer-12Hz"
+  # sdpa for RTX 5090 (flash_attention_2 not supported on sm_120/Blackwell)
+  attn_implementation: "sdpa"
+
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: "q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj"
+  bias: "none"
+
+training:
+  # CRITICAL: Use 2e-6, NOT the official default 2e-5 which causes noise/divergence
+  learning_rate: 2.0e-6
+  num_epochs: 10
+  batch_size: 4
+  gradient_accumulation_steps: 8    # effective batch = 4 * 8 = 32
+  mixed_precision: "bf16"
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  sub_talker_loss_weight: 0.3
+  save_every_epoch: 2
+
+data:
+  sample_rate: 24000
+  min_duration_s: 0.5
+  max_duration_s: 30.0
+  val_split: 0.1
+
+# Generation params for inference with fine-tuned model
+inference:
+  # NOTE: lora_scale=1.0 works correctly. 0.3 breaks EOS generation.
+  lora_scale: 0.3
+  temperature: 0.8
+  top_p: 0.85
+  top_k: 30
+  repetition_penalty: 1.05
+  max_new_tokens: 2048
+
+output:
+  dir: "training/output"
+  speaker_name: "hrag"

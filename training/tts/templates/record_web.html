@@ -1,0 +1,3978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// Base path for API calls — works both standalone (/) and mounted (/recording/)
+const API_BASE = window.location.pathname.replace(/\/$/, '');
+</script>
+<title>Voice Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-deep: #0c2c23;
+  --green-mid: #0f3a2e;
+  --green-light: #134a3a;
+  --orange: #ff6b35;
+  --pink: #ff006e;
+  --blue: #3a86ff;
+  --lime: #06ffa5;
+  --yellow: #ffd60a;
+  --offwhite: #fffdf8;
+  --color-text-muted: rgba(255,253,248,0.55);
+  --color-text-dim: rgba(255,253,248,0.3);
+  --color-border: rgba(255,253,248,0.08);
+  --color-border-active: rgba(255,253,248,0.15);
+  --font-display: 'VT323', monospace;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  --font-body: 'Inter', -apple-system, system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  height: 100vh;
+  height: 100dvh;
+}
+body {
+  font-family: var(--font-body);
+  background: var(--green-deep);
+  color: var(--offwhite);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ======== SCREEN CONTAINER & TRANSITIONS ======== */
+.screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  transition: transform 280ms ease-out, opacity 280ms ease-out;
+  will-change: transform, opacity;
+}
+.screen.hidden { display: none; }
+.screen.slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+.screen.slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+.screen.slide-in { transform: translateX(0); opacity: 1; }
+
+/* ======== SCREEN 1: INIT / SPLASH ======== */
+.init-screen {
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 40px 32px;
+  text-align: center;
+  background: var(--green-deep);
+}
+.init-icon {
+  font-size: 48px;
+  line-height: 1;
+  filter: drop-shadow(0 0 20px rgba(6,255,165,0.3));
+}
+.init-title {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  letter-spacing: 1px;
+  line-height: 1.2;
+}
+.init-title .voice { color: var(--offwhite); }
+.init-title .lab { color: var(--orange); }
+.init-tagline {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+.init-progress-wrap {
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.init-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--green-light);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.init-progress-fill {
+  height: 100%;
+  background: var(--lime);
+  border-radius: 2px;
+  transition: width 300ms ease-out;
+  will-change: width;
+}
+.init-progress-text {
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  min-height: 16px;
+}
+.start-btn {
+  padding: 16px 56px;
+  height: 52px;
+  border-radius: 12px;
+  border: none;
+  background: var(--orange);
+  color: var(--offwhite);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms ease, opacity 150ms ease;
+  letter-spacing: 0.3px;
+}
+.start-btn:active { transform: scale(0.97); }
+
+/* ======== SCREEN 2: HUB DASHBOARD ======== */
+.hub-screen { background: var(--green-deep); }
+.hub-header {
+  padding: 12px 20px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hub-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hub-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hub-brand-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+.hub-brand-text .voice-t { color: var(--offwhite); }
+.hub-brand-text .lab-t { color: var(--orange); }
+.hub-clips-link {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  padding: 8px;
+  transition: color 150ms;
+}
+.hub-clips-link:active { color: var(--offwhite); }
+.hub-stat-label {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.hub-stat-label span { color: var(--lime); font-weight: 600; }
+.hub-progress-bar {
+  height: 6px;
+  background: var(--green-light);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hub-progress-fill {
+  height: 100%;
+  background: var(--lime);
+  border-radius: 3px;
+  transition: width 300ms ease-out;
+  will-change: width;
+}
+.hub-duration {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-grid {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 16px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-content: start;
+}
+
+.batch-card {
+  background: var(--green-mid);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+  position: relative;
+  overflow: hidden;
+}
+.batch-card:active { transform: scale(0.97); }
+
+.batch-header-strip {
+  height: 4px;
+  width: 100%;
+  flex-shrink: 0;
+}
+.batch-card-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.batch-style-tag {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.batch-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--offwhite);
+  line-height: 1.2;
+}
+.batch-progress-text {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: auto;
+}
+.batch-bar {
+  height: 3px;
+  background: var(--green-light);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.batch-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--lime);
+  transition: width 300ms ease-out;
+  will-change: width;
+}
+
+.hub-bottom-bar {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hub-action-btn {
+  width: 100%; padding: 16px; border-radius: 12px; border: none;
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 400; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms;
+  min-height: 52px;
+  background: var(--orange);
+  color: var(--offwhite);
+}
+.hub-action-btn:active { transform: scale(0.97); }
+.hub-action-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* ======== SCREEN 3: TELEPROMPTER ======== */
+.rec-screen { background: var(--green-deep); }
+
+.rec-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.rec-back {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--offwhite);
+  font-size: 20px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 150ms;
+}
+.rec-back:active { opacity: 0.6; }
+.rec-header-info { flex: 1; min-width: 0; text-align: center; }
+.rec-batch-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--offwhite);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.rec-batch-counter {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+.rec-header-grid-btn {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rec-header-grid-btn:active { color: var(--offwhite); }
+
+.rec-tone-strip {
+  width: 100%;
+  padding: 8px 20px;
+  background: var(--green-mid);
+  border-bottom: 1px solid rgba(255,253,248,0.06);
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  font-style: italic;
+  color: rgba(255,253,248,0.45);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.rec-tone-strip:empty { display: none; }
+
+/* Teleprompter area */
+.teleprompter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 24px;
+  overflow: hidden;
+  touch-action: pan-y;
+  position: relative;
+}
+.tp-sentence {
+  text-align: center;
+  transition: opacity 250ms ease, transform 250ms ease;
+  padding: 8px 4px;
+  line-height: 1.65;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+  flex-shrink: 0;
+  font-family: var(--font-body);
+}
+.tp-prev, .tp-next {
+  font-size: 14px;
+  color: var(--color-text-dim);
+  font-weight: 400;
+  max-height: 60px;
+  overflow: hidden;
+}
+.tp-prev { margin-bottom: 6px; }
+.tp-next { margin-top: 6px; }
+.tp-separator {
+  height: 1px;
+  border: none;
+  border-top: 1px dashed var(--color-border-active);
+  margin: 4px 40px;
+  flex-shrink: 0;
+  background: none;
+}
+.tp-current {
+  font-size: 1.25rem;
+  color: var(--offwhite);
+  font-weight: 500;
+  line-height: 1.65;
+  padding: 14px 4px;
+}
+.tp-check {
+  display: inline-block;
+  color: var(--lime);
+  font-size: 13px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.tp-anim-up .tp-prev, .tp-anim-up .tp-current, .tp-anim-up .tp-next {
+  animation: slideUp 250ms ease forwards;
+}
+.tp-anim-down .tp-prev, .tp-anim-down .tp-current, .tp-anim-down .tp-next {
+  animation: slideDown 250ms ease forwards;
+}
+@keyframes slideUp {
+  0% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes slideDown {
+  0% { transform: translateY(-20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Sentence progress dots */
+.tp-dots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 20px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-height: 36px;
+  overflow: hidden;
+}
+.tp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green-light);
+  transition: all 200ms ease;
+  flex-shrink: 0;
+}
+.tp-dot.recorded { background: var(--lime); }
+.tp-dot.current { width: 10px; height: 10px; }
+.tp-dot.current.recorded { background: var(--lime); }
+
+/* Waveform canvas */
+.canvas-wrap {
+  height: 48px;
+  padding: 0 24px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.canvas-wrap.visible { opacity: 1; }
+.canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 6px;
+}
+
+/* Recording controls */
+.rec-bottom {
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.rec-timer-display {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms;
+}
+.rec-timer-display.recording { color: var(--pink); }
+
+.rec-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-arrow {
+  width: 64px;
+  height: 64px;
+  border: none;
+  border-radius: 50%;
+  background: var(--green-mid);
+  color: var(--offwhite);
+  font-size: 24px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 100ms ease, background 150ms;
+}
+.nav-arrow:active { transform: scale(0.92); background: var(--green-light); }
+.nav-arrow:disabled { opacity: 0.2; pointer-events: none; }
+
+/* Record button - the centerpiece */
+.record-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid var(--offwhite);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+  flex-shrink: 0;
+  position: relative;
+}
+.rec-inner {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--orange);
+  transition: all 200ms ease;
+}
+.record-btn:active .rec-inner { transform: scale(0.92); }
+
+/* RECORDING state */
+.record-btn.recording {
+  border-color: var(--pink);
+}
+.record-btn.recording .rec-inner {
+  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  background: var(--pink);
+}
+
+/* RECORDED state — becomes redo button */
+.record-btn.recorded {
+  border-color: var(--color-border-active);
+}
+.record-btn.recorded .rec-inner {
+  background: var(--green-mid);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rec-check-svg { display: none; }
+.rec-redo-svg { display: none; }
+.record-btn.recorded .rec-redo-svg { display: block; }
+.record-btn.recorded .rec-check-svg { display: none; }
+
+.rec-status {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  height: 20px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-body);
+}
+.rec-status.saved { color: var(--lime); }
+.rec-status.error { color: var(--pink); }
+.rec-status.recording { color: var(--pink); }
+
+/* Play button — smaller circle, sits left of record */
+.play-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-active);
+  background: var(--green-mid);
+  color: var(--offwhite);
+  font-size: 20px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 100ms ease, background 150ms, border-color 150ms, opacity 150ms;
+  flex-shrink: 0;
+}
+.play-btn:active { transform: scale(0.92); background: var(--green-light); }
+.play-btn:disabled { opacity: 0.2; pointer-events: none; }
+.play-btn .play-icon { margin-left: 2px; /* optical center for triangle */ }
+
+/* ======== SENTENCE GRID OVERLAY ======== */
+.sentence-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(12,44,35,0.95);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  transition: opacity 200ms, transform 200ms;
+}
+.sentence-grid-overlay.hidden {
+  display: none;
+}
+.sg-header {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.sg-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  flex: 1;
+  color: var(--offwhite);
+}
+.sg-close {
+  width: 44px; height: 44px;
+  border: none; border-radius: 10px;
+  background: transparent;
+  color: var(--offwhite);
+  font-size: 24px;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sg-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+.sg-cell {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-text-dim);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms;
+  border: 2px solid transparent;
+}
+.sg-cell:active { transform: scale(0.92); }
+.sg-cell.recorded {
+  background: var(--lime);
+  color: var(--green-deep);
+}
+.sg-cell.current {
+  border-color: var(--offwhite);
+}
+
+/* ======== SCREEN 4: CLIPS REVIEW ======== */
+.clips-screen { background: var(--green-deep); }
+.clips-header {
+  display: flex; align-items: center; padding: 12px 16px; gap: 12px; flex-shrink: 0;
+}
+.clips-header-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  flex: 1;
+  color: var(--offwhite);
+}
+.clips-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 8px;
+}
+.clip-card {
+  background: var(--green-mid);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 150ms;
+}
+.clip-card:active { transform: scale(0.98); }
+.clip-card-progress {
+  position: absolute;
+  top: 0; left: 0;
+  height: 2px;
+  background: var(--pink);
+  transition: width 100ms linear;
+  border-radius: 0 1px 1px 0;
+}
+.clip-num {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--lime);
+  min-width: 32px;
+}
+.clip-info {
+  flex: 1;
+  min-width: 0;
+}
+.clip-text {
+  font-size: 13px;
+  color: var(--offwhite);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+.clip-meta {
+  font-size: 11px;
+  color: var(--color-text-dim);
+  margin-top: 2px;
+}
+.clip-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.clip-action-btn {
+  width: 36px; height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 150ms;
+}
+.clip-action-btn:active { background: var(--green-light); color: var(--offwhite); }
+.clip-action-btn.delete:active { color: var(--pink); border-color: var(--pink); }
+.clip-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--color-text-dim);
+  font-size: 14px;
+}
+
+/* Delete confirmation */
+.clip-confirm-delete {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,0,110,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 10px;
+  backdrop-filter: blur(4px);
+}
+.clip-confirm-delete.hidden { display: none; }
+.clip-confirm-btn {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.clip-confirm-yes { background: var(--pink); color: var(--offwhite); }
+.clip-confirm-no { background: var(--green-light); color: var(--offwhite); }
+
+/* ======== SCREEN 5: PREPROCESS ======== */
+.preprocess-screen { background: var(--green-deep); }
+.pp-header {
+  display: flex; align-items: center; padding: 12px 16px; gap: 12px; flex-shrink: 0;
+}
+.pp-header-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  flex: 1;
+  color: var(--offwhite);
+}
+
+.pp-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px; display: flex; flex-direction: column; gap: 16px;
+}
+
+/* Phase indicator */
+.phase-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 8px 20px;
+}
+.phase-circle {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--color-text-dim);
+  transition: all 300ms;
+  flex-shrink: 0;
+}
+.phase-circle.active {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: rgba(58,134,255,0.1);
+}
+.phase-circle.done {
+  border-color: var(--lime);
+  color: var(--green-deep);
+  background: var(--lime);
+}
+.phase-line {
+  width: 40px;
+  height: 2px;
+  background: var(--green-light);
+  transition: background 300ms;
+}
+.phase-line.done { background: var(--lime); }
+
+/* Running state */
+.pp-running { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 40px 20px; flex: 1; }
+.pp-spinner {
+  width: 40px; height: 40px; border: 3px solid var(--green-light);
+  border-top-color: var(--blue); border-radius: 50%;
+  animation: ppSpin 0.8s linear infinite;
+}
+@keyframes ppSpin { to { transform: rotate(360deg); } }
+.pp-progress-text {
+  font-size: 14px; font-weight: 500; color: var(--offwhite); text-align: center;
+  font-family: var(--font-body);
+}
+.pp-progress-bar { width: 100%; max-width: 280px; height: 6px; background: var(--green-light); border-radius: 3px; overflow: hidden; }
+.pp-progress-fill { height: 100%; background: var(--blue); border-radius: 3px; transition: width 300ms ease-out; will-change: width; }
+
+/* Complete -- all passed */
+.pp-success { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px 20px; flex: 1; }
+.pp-check-icon {
+  width: 56px; height: 56px; border-radius: 50%; background: rgba(6,255,165,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: var(--lime);
+}
+.pp-success-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lime);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Flagged results */
+.pp-results-summary {
+  display: flex; gap: 24px; justify-content: center; padding: 12px 0;
+}
+.pp-stat-block { text-align: center; }
+.pp-stat-num {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.pp-stat-num.green { color: var(--lime); }
+.pp-stat-num.amber { color: var(--yellow); }
+.pp-stat-label { font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+.pp-flagged-list { display: flex; flex-direction: column; gap: 10px; }
+
+.pp-flag-card {
+  background: var(--green-mid); border: 1px solid var(--color-border);
+  border-left: 3px solid var(--yellow); border-radius: 10px;
+  padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  transition: all 300ms ease;
+}
+.pp-flag-card.passed {
+  border-left-color: var(--lime);
+  animation: ppPassFlash 0.6s ease;
+}
+@keyframes ppPassFlash {
+  0% { background: rgba(6,255,165,0.12); }
+  100% { background: var(--green-mid); }
+}
+.pp-flag-card.removing {
+  opacity: 0; transform: translateX(40px); max-height: 0; padding: 0 14px;
+  margin: 0; overflow: hidden;
+  transition: all 400ms ease;
+}
+
+.pp-flag-top { display: flex; align-items: center; gap: 10px; }
+.pp-flag-num {
+  font-family: var(--font-mono);
+  font-size: 9px; color: var(--yellow);
+  background: rgba(255,214,10,0.1); padding: 3px 8px; border-radius: 6px;
+  flex-shrink: 0;
+}
+.pp-flag-cer {
+  font-size: 12px; font-weight: 600; color: var(--pink);
+  margin-left: auto; flex-shrink: 0;
+}
+.pp-flag-expected { font-size: 13px; color: var(--offwhite); line-height: 1.5; }
+.pp-flag-heard { font-size: 12px; color: var(--pink); opacity: 0.7; line-height: 1.4; }
+.pp-flag-heard::before { content: 'ASR: '; font-weight: 600; }
+
+.pp-flag-actions { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.pp-flag-play, .pp-flag-rerec {
+  min-width: 44px; min-height: 44px; padding: 8px 14px;
+  border: 1px solid var(--color-border); border-radius: 10px;
+  background: rgba(255,253,248,0.03); color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: all 150ms; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.pp-flag-play:active, .pp-flag-rerec:active { background: var(--green-light); color: var(--offwhite); }
+.pp-flag-rerec.recording-active {
+  border-color: var(--pink); color: var(--pink);
+  animation: pulse-pink 1.5s ease-in-out infinite;
+}
+@keyframes pulse-pink {
+  0%, 100% { box-shadow: 0 0 12px rgba(255,0,110,0.3); }
+  50% { box-shadow: 0 0 24px rgba(255,0,110,0.5); }
+}
+.pp-flag-status { font-size: 11px; color: var(--color-text-dim); margin-left: auto; }
+.pp-flag-status.saving { color: var(--blue); }
+.pp-flag-status.pass { color: var(--lime); }
+.pp-flag-status.fail { color: var(--pink); }
+
+.pp-bottom {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0; display: flex; flex-direction: column; gap: 8px;
+}
+.pp-btn {
+  width: 100%; padding: 16px; border-radius: 12px; border: none;
+  font-family: var(--font-body);
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms;
+  min-height: 52px;
+}
+.pp-btn:active { transform: scale(0.97); }
+.pp-btn:disabled { opacity: 0.4; pointer-events: none; }
+.pp-btn-primary {
+  background: var(--orange);
+  color: var(--offwhite);
+}
+.pp-btn-secondary {
+  background: var(--green-light); color: var(--color-text-muted);
+}
+.pp-flagged-count { font-size: 12px; color: var(--color-text-muted); text-align: center; }
+
+/* ======== SCREEN 5b: REF SELECT ======== */
+.refsel-screen { background: var(--green-deep); }
+.rs-header {
+  display: flex; align-items: center; padding: 12px 16px; gap: 12px; flex-shrink: 0;
+}
+.rs-header-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  flex: 1;
+  color: var(--offwhite);
+  line-height: 1.5;
+}
+
+.rs-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px; display: flex; flex-direction: column; gap: 14px;
+}
+.rs-intro { font-size: 13px; color: var(--color-text-muted); line-height: 1.6; text-align: center; padding: 0 8px; }
+
+.rs-card {
+  background: var(--green-mid); border: 2px solid var(--color-border); border-radius: 12px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: all 200ms ease; position: relative;
+}
+.rs-card:active { transform: scale(0.98); }
+.rs-card.selected { border-color: var(--lime); background: rgba(6,255,165,0.05); }
+
+.rs-badge {
+  position: absolute; top: -1px; right: 16px;
+  background: var(--yellow);
+  color: var(--green-deep); font-size: 8px; font-weight: 700; text-transform: uppercase;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em; padding: 4px 10px; border-radius: 0 0 6px 6px;
+}
+
+.rs-card-top { display: flex; align-items: center; gap: 10px; }
+.rs-card-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--lime);
+}
+.rs-card-dur { font-size: 12px; color: var(--color-text-dim); margin-left: auto; font-variant-numeric: tabular-nums; }
+.rs-card-text { font-size: 13px; color: var(--offwhite); line-height: 1.5; }
+
+/* Quality dot bar */
+.rs-quality-dots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.rs-quality-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--green-light);
+}
+.rs-quality-dot.filled { background: var(--lime); }
+.rs-quality-pct {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--lime);
+  margin-left: 8px;
+}
+
+.rs-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-tag {
+  font-size: 11px; padding: 4px 10px; border-radius: 6px;
+  background: var(--green-light); color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.rs-card-actions { display: flex; gap: 8px; align-items: center; }
+.rs-play-btn {
+  min-width: 44px; min-height: 44px; padding: 10px 16px;
+  border: 1px solid var(--color-border); border-radius: 10px;
+  background: transparent; color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: all 150ms; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.rs-play-btn:active { background: var(--green-light); color: var(--offwhite); }
+.rs-use-btn {
+  flex: 1; min-height: 44px; padding: 10px 18px;
+  border: 1px solid rgba(6,255,165,0.3); border-radius: 10px;
+  background: rgba(6,255,165,0.08); color: var(--lime);
+  font-family: var(--font-body);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: all 150ms;
+}
+.rs-use-btn:active { background: rgba(6,255,165,0.15); }
+
+.rs-bottom {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0;
+}
+.rs-start-btn {
+  width: 100%; padding: 16px; border-radius: 12px; border: none;
+  background: var(--orange);
+  color: var(--offwhite); font-family: var(--font-body);
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 150ms;
+  min-height: 52px;
+}
+.rs-start-btn:active { transform: scale(0.97); }
+.rs-start-btn:disabled { opacity: 0.4; pointer-events: none; }
+.rs-start-btn.hidden { display: none; }
+
+/* ======== SCREEN 6: TRAINING MONITOR ======== */
+.training-screen { background: var(--green-deep); }
+.tr-header {
+  display: flex; align-items: center; padding: 12px 16px; gap: 12px; flex-shrink: 0;
+}
+.tr-header-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  flex: 1;
+  text-align: center;
+  color: var(--offwhite);
+  line-height: 1.5;
+}
+.tr-header-title .status-word { color: var(--orange); }
+.tr-header-title .status-word.complete { color: var(--lime); }
+
+.tr-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 16px; display: flex; flex-direction: column; gap: 16px; align-items: center;
+}
+
+/* Master progress bar */
+.tr-progress-wrap { width: 100%; max-width: 400px; }
+.tr-progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: var(--color-text-muted); }
+.tr-progress-bar { height: 8px; background: var(--green-light); border-radius: 4px; overflow: hidden; }
+.tr-progress-fill { height: 100%; background: var(--orange); border-radius: 4px; transition: width 500ms ease-out; will-change: width; }
+.tr-progress-fill.complete { background: var(--lime); }
+
+/* Stats grid */
+.tr-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  width: 100%; max-width: 400px;
+}
+.tr-stat-card {
+  background: var(--green-mid); border: 1px solid var(--color-border); border-radius: 10px;
+  padding: 14px; text-align: center;
+}
+.tr-stat-value {
+  font-family: var(--font-mono);
+  font-size: 14px; color: var(--offwhite);
+  font-variant-numeric: tabular-nums; line-height: 1.3;
+}
+.tr-stat-value.orange { color: var(--orange); }
+.tr-stat-value.lime { color: var(--lime); }
+.tr-stat-label {
+  font-size: 10px; color: var(--color-text-dim); text-transform: uppercase;
+  letter-spacing: 0.06em; margin-top: 6px;
+  font-family: var(--font-body);
+}
+
+/* Message display */
+.tr-message {
+  font-size: 13px; color: var(--color-text-muted); text-align: center; padding: 4px 16px;
+  min-height: 20px; line-height: 1.5;
+}
+
+/* Loss chart */
+.tr-chart-wrap {
+  width: 100%; max-width: 400px;
+  background: var(--green-mid); border: 1px solid var(--color-border); border-radius: 10px;
+  padding: 14px; position: relative;
+}
+.tr-chart-title {
+  font-size: 10px; color: var(--color-text-dim);
+  font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; margin-bottom: 10px;
+}
+.tr-chart-canvas { width: 100%; height: 140px; display: block; border-radius: 4px; }
+.tr-chart-legend {
+  display: flex; gap: 16px; justify-content: center; margin-top: 10px;
+  font-size: 11px; color: var(--color-text-dim);
+}
+.tr-legend-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+  margin-right: 4px; vertical-align: middle;
+}
+.tr-legend-train { background: var(--orange); }
+.tr-legend-val { background: var(--lime); }
+
+/* Complete / Error states */
+.tr-complete {
+  display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 0;
+  border: 2px solid var(--lime);
+  border-radius: 14px;
+  background: rgba(6,255,165,0.04);
+  width: 100%; max-width: 400px;
+  padding: 32px 20px;
+}
+.tr-complete-icon {
+  width: 56px; height: 56px; border-radius: 50%; background: rgba(6,255,165,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: var(--lime);
+}
+.tr-complete-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--lime);
+  text-align: center;
+  line-height: 1.5;
+}
+.tr-complete-detail { font-size: 13px; color: var(--color-text-muted); text-align: center; line-height: 1.6; }
+
+/* Signature dots */
+.tr-signature {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 12px 0;
+}
+.tr-sig-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+}
+
+.tr-error { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px; text-align: center; }
+.tr-error-icon {
+  width: 56px; height: 56px; border-radius: 50%; background: rgba(255,0,110,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: var(--pink);
+}
+.tr-error-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--pink);
+  line-height: 1.5;
+}
+.tr-error-msg { font-size: 13px; color: var(--color-text-muted); line-height: 1.6; max-width: 320px; word-break: break-word; }
+
+.tr-bottom {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0;
+}
+.tr-bottom .pp-btn { width: 100%; }
+
+/* Spinner for preparing/encoding */
+.tr-spinner-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 0; }
+
+/* ======== SCREEN 7: VOICE COMPARE ======== */
+.compare-screen { background: var(--green-deep); }
+
+/* Accent token → color map (reused by JS via CSS custom props on each card) */
+.compare-screen { --vc-accent: var(--offwhite); }
+
+/* Header (sticky, blurred) */
+.vc-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 0;
+  flex-shrink: 0;
+  background: rgba(12,44,35,0.85);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.vc-back {
+  display: flex; align-items: center; gap: 2px;
+  min-height: 44px; padding: 0 8px 0 0;
+  border: none; background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms;
+}
+.vc-back:active { color: var(--offwhite); }
+.vc-back .chev { font-family: var(--font-display); font-size: 20px; line-height: 1; margin-right: 2px; }
+.vc-title {
+  flex: 1; text-align: center;
+  font-family: var(--font-display);
+  font-size: 22px; letter-spacing: 1px; line-height: 1;
+}
+.vc-title .v { color: var(--offwhite); }
+.vc-title .c { color: var(--orange); }
+.vc-count {
+  display: flex; align-items: center; gap: 6px;
+  min-width: 44px; justify-content: flex-end;
+  font-family: var(--font-mono);
+  font-size: 12px; color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vc-count .grid-glyph {
+  display: grid; grid-template-columns: repeat(2, 3px); grid-template-rows: repeat(2, 3px);
+  gap: 1px;
+}
+.vc-count .grid-glyph i { width: 3px; height: 3px; background: currentColor; display: block; }
+
+/* color-dot row + hairline under header */
+.vc-dotrow {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 16px 8px;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(12,44,35,0.85);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  flex-shrink: 0;
+}
+.vc-dot { width: 6px; height: 6px; }
+
+/* Sentence banner (sticky under header) */
+.vc-banner {
+  flex-shrink: 0;
+  background: var(--green-deep);
+  border-left: 3px solid var(--lime);
+  padding: 10px 16px 12px;
+  margin: 0;
+}
+.vc-banner-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.08em;
+  color: var(--color-text-dim); text-transform: uppercase;
+}
+.vc-banner-text {
+  font-family: var(--font-body);
+  font-size: 16px; color: var(--offwhite); line-height: 1.45;
+  margin-top: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* Scroll body */
+.vc-body {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 16px;
+  /* leave room for the sticky compare bar */
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex; flex-direction: column; gap: 12px;
+  scrollbar-color: var(--yellow) var(--green-light);
+}
+.vc-body::-webkit-scrollbar { width: 6px; }
+.vc-body::-webkit-scrollbar-track { background: var(--green-light); }
+.vc-body::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 3px; }
+
+.vc-helper {
+  font-family: var(--font-body);
+  font-size: 13px; color: var(--color-text-muted); line-height: 1.5;
+  text-align: center; padding: 0 8px 2px;
+}
+
+@media (min-width: 720px) {
+  .vc-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    max-width: 900px; margin: 0 auto; width: 100%;
+  }
+  /* reference card spans full width when 2-up */
+  .vc-card.is-ref { grid-column: 1 / -1; }
+  .vc-helper { grid-column: 1 / -1; }
+}
+
+/* Sample card */
+.vc-card {
+  background: var(--green-mid);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 16px;
+  min-height: 96px;
+  display: flex; flex-direction: column; gap: 12px;
+  position: relative;
+  transition: border-color 200ms ease, background 200ms ease, transform 80ms ease;
+  /* staggered entrance */
+  opacity: 0; transform: translateY(8px);
+  animation: vcFadeUp 240ms ease-out forwards;
+}
+@keyframes vcFadeUp { to { opacity: 1; transform: translateY(0); } }
+.vc-card:active { background: var(--green-light); transform: scale(0.99); }
+.vc-card.playing {
+  border-color: var(--vc-accent);
+  border-width: 1.5px;
+  background: var(--green-light);
+}
+.vc-card.selected {
+  border-color: var(--yellow);
+  border-width: 1.5px;
+}
+.vc-card.errored { border-color: var(--pink); }
+.vc-card.is-ref {
+  background: var(--green-mid);
+  border: 1.5px solid rgba(255,253,248,0.4);
+}
+
+/* playing pulse halo (accent ring) */
+.vc-card.playing::after {
+  content: '';
+  position: absolute; inset: -1.5px;
+  border-radius: 16px;
+  border: 1.5px solid var(--vc-accent);
+  pointer-events: none;
+  animation: vcPulse 1200ms ease-out infinite;
+}
+@keyframes vcPulse {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.04); opacity: 0; }
+}
+
+/* corner selected badge + ground-truth ribbon */
+.vc-ribbon {
+  position: absolute; top: -1px; right: 16px;
+  background: var(--offwhite); color: var(--green-deep);
+  font-family: var(--font-mono);
+  font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+  padding: 4px 10px; border-radius: 0 0 6px 6px;
+}
+
+/* (a) Identity row */
+.vc-id-row { display: flex; align-items: center; gap: 12px; }
+.vc-id-chip {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  background: color-mix(in srgb, var(--vc-accent) 18%, transparent);
+  display: flex; align-items: center; justify-content: center;
+}
+/* CSS pixel waveform glyph (3 bars) */
+.vc-id-chip .wf-glyph { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+.vc-id-chip .wf-glyph i { width: 2px; background: var(--vc-accent); display: block; }
+.vc-id-chip .wf-glyph i:nth-child(1) { height: 6px; }
+.vc-id-chip .wf-glyph i:nth-child(2) { height: 14px; }
+.vc-id-chip .wf-glyph i:nth-child(3) { height: 9px; }
+.vc-card.errored .vc-id-chip { background: rgba(255,0,110,0.15); }
+.vc-card.errored .vc-id-chip .wf-glyph { display: none; }
+.vc-card.errored .vc-id-chip::before { content: '!'; color: var(--pink); font-family: var(--font-display); font-size: 18px; }
+
+.vc-id-main { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.vc-label {
+  font-family: var(--font-display);
+  font-size: 24px; color: var(--offwhite); line-height: 1;
+}
+.vc-scale {
+  font-family: var(--font-mono);
+  font-size: 18px; color: var(--vc-accent);
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.vc-tag {
+  font-family: var(--font-mono);
+  font-size: 10px; color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+}
+.vc-slot-tag {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 700; color: var(--yellow);
+  margin-left: 4px;
+}
+
+/* winner toggle (★) */
+.vc-winner {
+  width: 44px; height: 44px; flex-shrink: 0;
+  border: none; background: transparent; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 150ms;
+}
+.vc-winner:active { transform: scale(0.92); }
+.vc-winner .star {
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-dim);
+  transition: color 150ms;
+}
+.vc-winner .star svg { width: 22px; height: 22px; display: block; }
+.vc-card.selected .vc-winner .star { color: var(--yellow); }
+.vc-card.selected .vc-winner .star.stamp { animation: vcStamp 150ms ease-out; }
+@keyframes vcStamp { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+/* (b) Playback row */
+.vc-play-row { display: flex; align-items: center; gap: 12px; }
+.vc-play-chip {
+  width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+  border: none; cursor: pointer;
+  background: var(--vc-accent);
+  color: var(--green-deep);
+  display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms ease;
+}
+.vc-play-chip:active { transform: scale(0.92); }
+.vc-play-chip svg { width: 22px; height: 22px; display: block; }
+.vc-play-chip .pause-g { display: none; }
+.vc-card.playing .vc-play-chip .play-g { display: none; }
+.vc-card.playing .vc-play-chip .pause-g { display: block; }
+
+.vc-play-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.vc-progress { height: 4px; background: var(--green-light); border-radius: 2px; overflow: hidden; }
+.vc-progress-fill {
+  height: 100%; width: 0%;
+  background: var(--lime); border-radius: 2px;
+  will-change: width;
+}
+/* mini static waveform (bars) */
+.vc-mini-wf { display: flex; align-items: center; gap: 2px; height: 22px; }
+.vc-mini-wf i {
+  flex: 1; min-width: 0;
+  background: var(--color-text-dim);
+  border-radius: 1px;
+}
+.vc-mini-wf i.lit { background: var(--vc-accent); }
+
+.vc-time {
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums; flex-shrink: 0;
+}
+
+/* (c) Meta row */
+.vc-meta-row { display: flex; flex-direction: column; gap: 6px; }
+.vc-strength { display: flex; align-items: center; gap: 2px; }
+.vc-strength i {
+  width: 6px; height: 10px; border-radius: 1px;
+  background: var(--green-light);
+}
+.vc-strength i.filled { background: var(--vc-accent); }
+.vc-strength-caption {
+  font-family: var(--font-mono);
+  font-size: 10px; color: var(--color-text-muted); letter-spacing: 0.03em;
+}
+
+/* Slot assign micro-control on identity row */
+.vc-slot-btn {
+  min-width: 36px; height: 28px; flex-shrink: 0;
+  border: 1px solid var(--color-border-active); border-radius: 8px;
+  background: transparent; color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 150ms;
+  display: flex; align-items: center; justify-content: center; padding: 0 8px;
+}
+.vc-slot-btn:active { background: var(--green-light); }
+.vc-slot-btn.in-a, .vc-slot-btn.in-b { border-color: var(--yellow); color: var(--yellow); }
+
+/* Compare bar (sticky bottom) */
+.vc-compare-bar {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  flex-shrink: 0;
+  display: flex; align-items: stretch; gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  min-height: calc(72px + env(safe-area-inset-bottom, 0px));
+  background: rgba(12,44,35,0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--color-border-active);
+  box-shadow: 0 -8px 24px rgba(0,0,0,0.25);
+}
+.vc-slot {
+  flex: 1; min-width: 0;
+  border: 1px solid var(--color-border-active); border-radius: 12px;
+  background: var(--green-mid);
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+}
+.vc-slot.empty {
+  border-style: dashed;
+  background: transparent;
+  justify-content: center;
+}
+.vc-slot-empty-hint {
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--color-text-dim); letter-spacing: 0.04em;
+}
+.vc-slot-tick { width: 5px; align-self: stretch; border-radius: 3px; flex-shrink: 0; }
+.vc-slot-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vc-slot-letter {
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 700; color: var(--yellow); letter-spacing: 0.06em;
+}
+.vc-slot-name {
+  font-family: var(--font-body);
+  font-size: 12px; color: var(--offwhite);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vc-slot-play {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  border: 1px solid var(--color-border-active); background: transparent;
+  color: var(--offwhite);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms, background 150ms;
+}
+.vc-slot-play:active { transform: scale(0.92); background: var(--green-light); }
+.vc-slot-play svg { width: 16px; height: 16px; }
+.vc-slot-clear {
+  width: 28px; height: 28px; flex-shrink: 0;
+  border: none; background: transparent; color: var(--color-text-dim);
+  font-size: 18px; line-height: 1; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center;
+}
+.vc-slot-clear:active { color: var(--pink); }
+.vc-swap {
+  width: 48px; flex-shrink: 0; align-self: center;
+  height: 48px; border-radius: 50%;
+  border: 1px solid var(--color-border-active);
+  background: var(--green-mid); color: var(--offwhite);
+  font-family: var(--font-display);
+  font-size: 22px; line-height: 1; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 100ms, background 150ms, color 150ms;
+}
+.vc-swap:active { transform: scale(0.92); background: var(--green-light); }
+.vc-swap.armed { color: var(--orange); border-color: var(--orange); }
+
+/* winner strip overrides the swap label area when set */
+.vc-winner-strip {
+  flex: 0 0 100%;
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 700; color: var(--yellow);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  text-align: center; padding: 2px 0 0;
+}
+
+/* Empty / loading states */
+.vc-empty {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 40px 24px; text-align: center;
+}
+.vc-empty-title { font-family: var(--font-body); font-size: 15px; color: var(--color-text-muted); }
+.vc-empty-sub { font-family: var(--font-body); font-size: 13px; color: var(--color-text-dim); line-height: 1.5; max-width: 280px; }
+.vc-empty-back {
+  margin-top: 8px; min-height: 44px; padding: 0 20px;
+  border: 1px solid var(--orange); border-radius: 10px;
+  background: transparent; color: var(--orange);
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.vc-empty-back:active { background: rgba(255,107,53,0.1); }
+.vc-empty-dots { display: flex; gap: 5px; margin-top: 12px; opacity: 0.5; }
+.vc-empty-dots i { width: 6px; height: 6px; }
+
+.vc-loading {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 40px 24px; text-align: center;
+}
+.vc-loading-glyph { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+.vc-loading-glyph i { width: 4px; background: var(--lime); border-radius: 1px; animation: vcLoadBar 900ms ease-in-out infinite; }
+.vc-loading-glyph i:nth-child(2) { animation-delay: 150ms; }
+.vc-loading-glyph i:nth-child(3) { animation-delay: 300ms; }
+.vc-loading-glyph i:nth-child(4) { animation-delay: 450ms; }
+@keyframes vcLoadBar { 0%,100% { height: 8px; } 50% { height: 28px; } }
+.vc-loading-title { font-family: var(--font-display); font-size: 24px; letter-spacing: 1px; }
+.vc-loading-bar { width: 200px; height: 4px; background: var(--green-light); border-radius: 2px; overflow: hidden; }
+.vc-loading-fill { height: 100%; width: 30%; background: var(--lime); border-radius: 2px; animation: vcLoadSweep 1100ms ease-in-out infinite; }
+@keyframes vcLoadSweep { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+.vc-loading-text { font-family: var(--font-mono); font-size: 10px; color: var(--lime); }
+
+/* nav affordance link to Compare (shares hub-clips-link style) */
+.hub-compare-link {
+  font-family: var(--font-body);
+  font-size: 13px; font-weight: 600;
+  color: var(--color-text-muted);
+  background: none; border: none; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  padding: 8px; transition: color 150ms;
+}
+.hub-compare-link:active { color: var(--offwhite); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-card { animation: none; opacity: 1; transform: none; }
+  .vc-card.playing::after { animation: none; opacity: 0.5; }
+  .vc-loading-glyph i, .vc-loading-fill { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: INIT / SPLASH -->
+<div id="screenInit" class="screen init-screen hidden">
+  <div class="init-icon">&#127908;</div>
+  <div class="init-title"><span class="voice">voice</span><span class="lab">lab</span></div>
+  <div class="init-tagline">Record. Train. Clone.</div>
+  <div class="init-progress-wrap">
+    <div class="init-progress-bar"><div class="init-progress-fill" id="initProgressFill" style="width:0%"></div></div>
+    <div class="init-progress-text" id="initProgressText"></div>
+  </div>
+  <button class="start-btn" id="startBtn" onclick="goToHub()">Start Recording</button>
+</div>
+
+<!-- SCREEN 2: HUB DASHBOARD -->
+<div id="screenHub" class="screen hub-screen">
+  <div class="hub-header">
+    <div class="hub-top-bar">
+      <div class="hub-brand">
+        <span class="hub-brand-text"><span class="voice-t">Voice</span> <span class="lab-t">Lab</span></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px">
+        <button class="hub-compare-link" onclick="navigateToScreen('compare','forward')">Compare</button>
+        <button class="hub-clips-link" onclick="navigateToScreen('clips','forward')">Clips</button>
+      </div>
+    </div>
+    <div class="hub-stat-label" id="hubStats"></div>
+    <div class="hub-progress-bar"><div class="hub-progress-fill" id="hubProgressFill"></div></div>
+    <div class="hub-duration" id="hubDuration"></div>
+  </div>
+  <div class="batch-grid" id="batchGrid"></div>
+  <div class="hub-bottom-bar">
+    <button class="hub-action-btn" id="hubPreprocessBtn" onclick="startPreprocess()">Preprocess &amp; Train</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: TELEPROMPTER -->
+<div id="screenRec" class="screen rec-screen hidden">
+  <div class="rec-header">
+    <button class="rec-back" onclick="backToHub()">&#8592;</button>
+    <div class="rec-header-info">
+      <div class="rec-batch-name" id="recBatchName"></div>
+      <div class="rec-batch-counter" id="recBatchCounter"></div>
+    </div>
+    <button class="rec-header-grid-btn" onclick="openSentenceGrid()">&#9638;</button>
+  </div>
+  <div class="rec-tone-strip" id="recToneStrip"></div>
+
+  <div class="teleprompter" id="teleprompter">
+    <div class="tp-sentence tp-prev" id="tpPrev"></div>
+    <div class="tp-separator"></div>
+    <div class="tp-sentence tp-current" id="tpCurrent"></div>
+    <div class="tp-separator"></div>
+    <div class="tp-sentence tp-next" id="tpNext"></div>
+  </div>
+
+  <div class="tp-dots" id="tpDots"></div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="waveform"></canvas>
+  </div>
+
+  <div class="rec-bottom">
+    <div class="rec-timer-display" id="recTimerDisplay"></div>
+    <div class="rec-controls-row">
+      <button class="nav-arrow" id="prevArrow" onclick="navigateSentence(-1)">&#8592;</button>
+      <button class="play-btn" id="playBtn" onclick="playCurrentClip()" disabled>
+        <svg class="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="var(--offwhite)" stroke="none"><polygon points="6,3 20,12 6,21"></polygon></svg>
+      </button>
+      <button class="record-btn" id="recBtn" onclick="handleRecordRedo()">
+        <div class="rec-inner">
+          <svg class="rec-redo-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--offwhite)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"></path><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        </div>
+      </button>
+      <button class="nav-arrow" id="nextArrow" onclick="navigateSentence(1)">&#8594;</button>
+    </div>
+    <div class="rec-status" id="recStatus">
+      <span id="recStatusText">Tap to record</span>
+    </div>
+  </div>
+</div>
+
+<!-- SENTENCE GRID OVERLAY -->
+<div id="sentenceGrid" class="sentence-grid-overlay hidden">
+  <div class="sg-header">
+    <div class="sg-title">Sentences</div>
+    <button class="sg-close" onclick="closeSentenceGrid()">&#10005;</button>
+  </div>
+  <div class="sg-body" id="sgBody"></div>
+</div>
+
+<!-- SCREEN 4: CLIPS REVIEW -->
+<div id="screenClips" class="screen clips-screen hidden">
+  <div class="clips-header">
+    <button class="rec-back" onclick="navigateToScreen('hub','back')">&#8592;</button>
+    <div class="clips-header-title">clips</div>
+  </div>
+  <div class="clips-body" id="clipsBody"></div>
+</div>
+
+<!-- SCREEN 5: PREPROCESS -->
+<div id="screenPreprocess" class="screen preprocess-screen hidden">
+  <div class="pp-header">
+    <button class="rec-back" onclick="ppBackToHub()">&#8592;</button>
+    <div class="pp-header-title">preprocess</div>
+  </div>
+  <div class="pp-body" id="ppBody"></div>
+  <div class="pp-bottom" id="ppBottom"></div>
+</div>
+
+<!-- SCREEN 5b: REF SELECT -->
+<div id="screenRefSelect" class="screen refsel-screen hidden">
+  <div class="rs-header">
+    <button class="rec-back" onclick="rsBack()">&#8592;</button>
+    <div class="rs-header-title">select ref</div>
+  </div>
+  <div class="rs-body" id="rsBody"></div>
+  <div class="rs-bottom" id="rsBottom"></div>
+</div>
+
+<!-- SCREEN 6: TRAINING MONITOR -->
+<div id="screenTraining" class="screen training-screen hidden">
+  <div class="tr-header">
+    <div class="tr-header-title" id="trHeaderTitle">training</div>
+  </div>
+  <div class="tr-body" id="trBody"></div>
+  <div class="tr-bottom" id="trBottom"></div>
+</div>
+
+<!-- SCREEN 7: VOICE COMPARE -->
+<div id="screenCompare" class="screen compare-screen hidden">
+  <div class="vc-header">
+    <button class="vc-back" onclick="vcBack()"><span class="chev">&#8249;</span>Lab</button>
+    <div class="vc-title"><span class="v">VOICE&nbsp;</span><span class="c">COMPARE</span></div>
+    <div class="vc-count" id="vcCount">
+      <span class="grid-glyph"><i></i><i></i><i></i><i></i></span>
+      <span id="vcCountNum">0</span>
+    </div>
+  </div>
+  <div class="vc-dotrow">
+    <span class="vc-dot" style="background:var(--blue)"></span>
+    <span class="vc-dot" style="background:var(--pink)"></span>
+    <span class="vc-dot" style="background:var(--yellow)"></span>
+    <span class="vc-dot" style="background:var(--lime)"></span>
+  </div>
+  <div class="vc-banner" id="vcBanner">
+    <div class="vc-banner-eyebrow">SPEAKING</div>
+    <div class="vc-banner-text" id="vcBannerText"></div>
+  </div>
+  <div class="vc-body" id="vcBody"></div>
+  <div class="vc-compare-bar" id="vcCompareBar"></div>
+</div>
+
+
+<script>
+// ========== STATE ==========
+let sentences = [];
+let batches = [];
+let currentScreen = 'hub'; // hub | recording | clips | preprocess | ref-select | training
+let micReady = false;
+let currentBatchIdx = -1;
+let currentSentenceIdx = 0;
+let audioCtx = null;
+let stream = null;
+
+// Playback via <audio> element — routes to main speaker on iOS
+// (Web Audio API audioCtx.destination routes to earpiece when mic is active)
+let _playbackEl = null;
+let _playbackUrl = null;
+function speakerPlay(arrayBuf) {
+  return new Promise((resolve) => {
+    if (_playbackEl) { _playbackEl.pause(); _playbackEl.src = ''; }
+    if (_playbackUrl) URL.revokeObjectURL(_playbackUrl);
+    const blob = new Blob([arrayBuf], { type: 'audio/wav' });
+    _playbackUrl = URL.createObjectURL(blob);
+    _playbackEl = new Audio(_playbackUrl);
+    _playbackEl.onended = () => resolve();
+    _playbackEl.onerror = () => resolve();
+    _playbackEl.play().catch(() => resolve());
+  });
+}
+function speakerStop() {
+  if (_playbackEl) { _playbackEl.pause(); _playbackEl.src = ''; _playbackEl = null; }
+  if (_playbackUrl) { URL.revokeObjectURL(_playbackUrl); _playbackUrl = null; }
+}
+let source = null;
+let analyser = null;
+let processor = null;
+let chunks = [];
+let recording = false;
+let animFrame = null;
+let recStartTime = 0;
+let recTimerInterval = null;
+let wakeLock = null;
+let touchStartY = 0;
+let touchStartTime = 0;
+
+// Batch header strip colors cycle
+const BATCH_COLORS = ['#ff6b35', '#ff006e', '#3a86ff', '#06ffa5', '#ffd60a'];
+
+// ========== INIT ==========
+(async function init() {
+  const resp = await fetch(API_BASE + '/api/sentences');
+  sentences = await resp.json();
+  if (!sentences.length) return;
+
+  buildBatches();
+
+  renderHub();
+  loadRefClip();
+  acquireWakeLock();
+  checkTrainingOnLoad();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') acquireWakeLock();
+  });
+})();
+
+function goToHub() {
+  navigateToScreen('hub', 'forward');
+}
+
+async function ensureMic() {
+  if (micReady) return true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: false,
+        autoGainControl: false,
+        noiseSuppression: false,
+        sampleRate: { ideal: 48000 }
+      }
+    });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    source = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 2048;
+    source.connect(analyser);
+    micReady = true;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function acquireWakeLock() {
+  if ('wakeLock' in navigator) {
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e) {}
+  }
+}
+
+// ========== BATCH GROUPING ==========
+function buildBatches() {
+  const map = new Map();
+  for (const s of sentences) {
+    if (!map.has(s.batch_num)) {
+      let shortName = s.batch;
+      const colonIdx = shortName.indexOf(':');
+      if (colonIdx !== -1) shortName = shortName.substring(colonIdx + 1).trim();
+      const dashIdx = shortName.indexOf(' \u2014 ');
+      if (dashIdx !== -1) shortName = shortName.substring(0, dashIdx).trim();
+      shortName = shortName.replace(/\s*\(\d+\s+sentences?\)\s*$/, '').trim();
+
+      map.set(s.batch_num, {
+        batch_num: s.batch_num,
+        batch: s.batch,
+        name: shortName,
+        style: s.style,
+        sentences: []
+      });
+    }
+    map.get(s.batch_num).sentences.push(s);
+  }
+  batches = Array.from(map.values()).sort((a, b) => a.batch_num - b.batch_num);
+}
+
+function getBatchProgress(batch) {
+  const done = batch.sentences.filter(s => s.recorded).length;
+  return { done, total: batch.sentences.length };
+}
+
+// ========== SCREEN NAVIGATION ==========
+function navigateToScreen(to, direction) {
+  const screens = {
+    init: 'screenInit',
+    hub: 'screenHub',
+    recording: 'screenRec',
+    clips: 'screenClips',
+    preprocess: 'screenPreprocess',
+    'ref-select': 'screenRefSelect',
+    training: 'screenTraining',
+    compare: 'screenCompare'
+  };
+  const fromEl = document.getElementById(screens[currentScreen]);
+  const toEl = document.getElementById(screens[to]);
+
+  if (!direction) {
+    const order = ['init', 'hub', 'recording', 'clips', 'preprocess', 'ref-select', 'training', 'compare'];
+    direction = order.indexOf(to) >= order.indexOf(currentScreen) ? 'forward' : 'back';
+  }
+
+  if (fromEl) {
+    fromEl.classList.add('hidden');
+    fromEl.classList.remove('slide-out-left', 'slide-out-right', 'slide-in');
+  }
+  toEl.classList.remove('hidden', 'slide-out-left', 'slide-out-right');
+
+  currentScreen = to;
+
+  if (to === 'hub') renderHub();
+  if (to === 'recording') renderRecording();
+  if (to === 'clips') renderClips();
+  if (to === 'compare') renderCompare();
+}
+
+// ========== HUB SCREEN ==========
+function renderHub() {
+  const totalDone = sentences.filter(s => s.recorded).length;
+  const totalAll = sentences.length;
+  const pct = totalAll > 0 ? (totalDone / totalAll * 100) : 0;
+
+  document.getElementById('hubStats').innerHTML =
+    '<span>' + totalDone + '</span> / ' + totalAll + ' recorded';
+  document.getElementById('hubProgressFill').style.width = pct.toFixed(1) + '%';
+
+  fetchTotalDuration();
+
+  const grid = document.getElementById('batchGrid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < batches.length; i++) {
+    const b = batches[i];
+    const p = getBatchProgress(b);
+    const pctB = p.total > 0 ? (p.done / p.total * 100) : 0;
+    const color = BATCH_COLORS[i % BATCH_COLORS.length];
+    const card = document.createElement('div');
+    card.className = 'batch-card';
+    card.setAttribute('data-idx', i);
+    card.onclick = () => openBatch(i);
+    card.innerHTML =
+      '<div class="batch-header-strip" style="background:' + color + '"></div>' +
+      '<div class="batch-card-body">' +
+        '<div class="batch-name">' + escapeHtml(b.name) + '</div>' +
+        '<div class="batch-progress-text">' + p.done + ' / ' + p.total + '</div>' +
+        '<div class="batch-bar"><div class="batch-bar-fill" style="width:' + pctB.toFixed(1) + '%;background:' + (p.done === p.total && p.total > 0 ? 'var(--lime)' : color) + '"></div></div>' +
+      '</div>';
+    grid.appendChild(card);
+  }
+}
+
+async function fetchTotalDuration() {
+  try {
+    const resp = await fetch(API_BASE + '/api/recorded-clips');
+    const clips = await resp.json();
+    const totalDur = clips.reduce((s, c) => s + c.duration, 0);
+    const el = document.getElementById('hubDuration');
+    if (totalDur > 0) {
+      const mins = Math.floor(totalDur / 60);
+      const secs = Math.round(totalDur % 60);
+      el.textContent = mins + 'm ' + secs + 's total audio';
+    } else {
+      el.textContent = '';
+    }
+  } catch(e) {}
+}
+
+function openBatch(idx) {
+  currentBatchIdx = idx;
+  const batch = batches[idx];
+  const firstUnrec = batch.sentences.findIndex(s => !s.recorded);
+  currentSentenceIdx = firstUnrec >= 0 ? firstUnrec : 0;
+  navigateToScreen('recording', 'forward');
+  initWaveform();
+}
+
+function backToHub() {
+  if (recording) return;
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+  navigateToScreen('hub', 'back');
+}
+
+// ========== CLIPS SCREEN ==========
+async function renderClips() {
+  const body = document.getElementById('clipsBody');
+  body.innerHTML = '<div class="clip-empty">Loading clips...</div>';
+
+  try {
+    const resp = await fetch(API_BASE + '/api/recorded-clips');
+    const clips = await resp.json();
+
+    if (!clips.length) {
+      body.innerHTML = '<div class="clip-empty">No clips recorded yet</div>';
+      return;
+    }
+
+    body.innerHTML = '';
+    for (const c of clips) {
+      const truncText = c.text.length > 50 ? c.text.substring(0, 47) + '...' : c.text;
+      const card = document.createElement('div');
+      card.className = 'clip-card';
+      card.id = 'clipCard' + c.num;
+      card.innerHTML =
+        '<div class="clip-card-progress" id="clipProg' + c.num + '" style="width:0%"></div>' +
+        '<div class="clip-num">' + c.num + '</div>' +
+        '<div class="clip-info">' +
+          '<div class="clip-text">' + escapeHtml(truncText) + '</div>' +
+          '<div class="clip-meta">' + (c.batch || '') + ' &middot; ' + c.duration + 's</div>' +
+        '</div>' +
+        '<div class="clip-actions">' +
+          '<button class="clip-action-btn" onclick="clipPlay(' + c.num + ',event)">&#9654;</button>' +
+          '<button class="clip-action-btn delete" onclick="clipConfirmDelete(' + c.num + ',event)">&#128465;</button>' +
+        '</div>';
+      body.appendChild(card);
+    }
+  } catch(e) {
+    body.innerHTML = '<div class="clip-empty">Failed to load clips</div>';
+  }
+}
+
+let clipPlayingSource = null;
+async function clipPlay(num, event) {
+  if (event) event.stopPropagation();
+  speakerStop();
+  clipPlayingSource = num;
+  try {
+    const resp = await fetch(API_BASE + '/api/clips/' + num);
+    if (!resp.ok) return;
+    const buf = await resp.arrayBuffer();
+    // Decode just to get duration for progress bar
+    const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const audioBuf = await tmpCtx.decodeAudioData(buf.slice(0));
+    tmpCtx.close();
+    const progEl = document.getElementById('clipProg' + num);
+    const dur = audioBuf.duration;
+    const startT = performance.now() / 1000;
+    function updateProg() {
+      if (clipPlayingSource !== num) { if (progEl) progEl.style.width = '0%'; return; }
+      const elapsed = performance.now() / 1000 - startT;
+      const pct = Math.min(100, (elapsed / dur) * 100);
+      if (progEl) progEl.style.width = pct + '%';
+      if (elapsed < dur) requestAnimationFrame(updateProg);
+      else { if (progEl) progEl.style.width = '0%'; clipPlayingSource = null; }
+    }
+    speakerPlay(buf).then(() => { clipPlayingSource = null; if (progEl) progEl.style.width = '0%'; });
+    requestAnimationFrame(updateProg);
+  } catch(e) {}
+}
+
+function clipConfirmDelete(num, event) {
+  if (event) event.stopPropagation();
+  const card = document.getElementById('clipCard' + num);
+  if (!card) return;
+  // Add confirm overlay
+  const overlay = document.createElement('div');
+  overlay.className = 'clip-confirm-delete';
+  overlay.innerHTML =
+    '<button class="clip-confirm-btn clip-confirm-yes" onclick="clipDoDelete(' + num + ',event)">Delete</button>' +
+    '<button class="clip-confirm-btn clip-confirm-no" onclick="clipCancelDelete(' + num + ',event)">Cancel</button>';
+  card.appendChild(overlay);
+}
+
+async function clipDoDelete(num, event) {
+  if (event) event.stopPropagation();
+  await fetch(API_BASE + '/api/clips/' + num, { method: 'DELETE' });
+  // Update sentence state
+  const s = sentences.find(s => s.num === num);
+  if (s) s.recorded = false;
+  renderClips();
+}
+
+function clipCancelDelete(num, event) {
+  if (event) event.stopPropagation();
+  const card = document.getElementById('clipCard' + num);
+  if (!card) return;
+  const overlay = card.querySelector('.clip-confirm-delete');
+  if (overlay) overlay.remove();
+}
+
+// ========== RECORDING SCREEN (TELEPROMPTER) ==========
+function renderRecording() {
+  const batch = batches[currentBatchIdx];
+  if (!batch) return;
+  const p = getBatchProgress(batch);
+
+  document.getElementById('recBatchName').textContent = batch.name;
+  document.getElementById('recToneStrip').textContent = batch.style ? batch.style.replace(/^Style:\s*/i, '') : '';
+  document.getElementById('recBatchCounter').textContent = (currentSentenceIdx + 1) + ' / ' + p.total;
+
+  renderTeleprompter();
+  updateRecControls();
+  renderDots();
+}
+
+function renderDots() {
+  const batch = batches[currentBatchIdx];
+  if (!batch) return;
+  const dotsEl = document.getElementById('tpDots');
+  // Only show dots if batch has <= 60 sentences
+  if (batch.sentences.length > 60) {
+    dotsEl.innerHTML = '';
+    return;
+  }
+  let html = '';
+  for (let i = 0; i < batch.sentences.length; i++) {
+    const s = batch.sentences[i];
+    let cls = 'tp-dot';
+    if (s.recorded) cls += ' recorded';
+    if (i === currentSentenceIdx) cls += ' current';
+    html += '<div class="' + cls + '"></div>';
+  }
+  dotsEl.innerHTML = html;
+}
+
+function renderTeleprompter(animDir) {
+  const batch = batches[currentBatchIdx];
+  const sArr = batch.sentences;
+  const cur = sArr[currentSentenceIdx];
+  const prev = currentSentenceIdx > 0 ? sArr[currentSentenceIdx - 1] : null;
+  const next = currentSentenceIdx < sArr.length - 1 ? sArr[currentSentenceIdx + 1] : null;
+
+  const tpEl = document.getElementById('teleprompter');
+  const prevEl = document.getElementById('tpPrev');
+  const curEl = document.getElementById('tpCurrent');
+  const nextEl = document.getElementById('tpNext');
+
+  if (prev) {
+    prevEl.innerHTML = (prev.recorded ? '<span class="tp-check">&#10003;</span>' : '') + escapeHtml(prev.text);
+    prevEl.style.visibility = 'visible';
+  } else {
+    prevEl.innerHTML = '';
+    prevEl.style.visibility = 'hidden';
+  }
+
+  curEl.innerHTML = (cur.recorded ? '<span class="tp-check">&#10003;</span>' : '') + escapeHtml(cur.text);
+
+  if (next) {
+    nextEl.innerHTML = (next.recorded ? '<span class="tp-check">&#10003;</span>' : '') + escapeHtml(next.text);
+    nextEl.style.visibility = 'visible';
+  } else {
+    nextEl.innerHTML = '';
+    nextEl.style.visibility = 'hidden';
+  }
+
+  if (animDir) {
+    tpEl.classList.remove('tp-anim-up', 'tp-anim-down');
+    void tpEl.offsetWidth;
+    tpEl.classList.add(animDir === 'up' ? 'tp-anim-up' : 'tp-anim-down');
+    setTimeout(() => tpEl.classList.remove('tp-anim-up', 'tp-anim-down'), 280);
+  }
+
+  const p = getBatchProgress(batch);
+  document.getElementById('recBatchCounter').textContent = (currentSentenceIdx + 1) + ' / ' + p.total;
+  renderDots();
+}
+
+function handleRecordRedo() {
+  const batch = batches[currentBatchIdx];
+  const cur = batch.sentences[currentSentenceIdx];
+  if (!recording && cur.recorded) {
+    redoCurrentClip();
+  } else {
+    toggleRecord();
+  }
+}
+
+function updateRecControls() {
+  const batch = batches[currentBatchIdx];
+  const cur = batch.sentences[currentSentenceIdx];
+  const recBtn = document.getElementById('recBtn');
+
+  document.getElementById('playBtn').disabled = !cur.recorded;
+
+  // Update nav arrow states
+  document.getElementById('prevArrow').disabled = (currentSentenceIdx <= 0);
+  document.getElementById('nextArrow').disabled = (currentSentenceIdx >= batch.sentences.length - 1);
+
+  // Update record button state — recorded means show redo
+  recBtn.classList.remove('recorded');
+  if (!recording && cur.recorded) {
+    recBtn.classList.add('recorded');
+  }
+
+  if (!recording) {
+    const stEl = document.getElementById('recStatus');
+    const stText = document.getElementById('recStatusText');
+    document.getElementById('recTimerDisplay').textContent = '';
+    document.getElementById('recTimerDisplay').classList.remove('recording');
+    if (cur.recorded) {
+      stText.textContent = 'Recorded';
+      stEl.className = 'rec-status saved';
+    } else {
+      stText.textContent = 'Tap to record';
+      stEl.className = 'rec-status';
+    }
+    // Hide waveform when not recording
+    document.getElementById('canvasWrap').classList.remove('visible');
+  }
+}
+
+// Swipe handling on teleprompter
+(function() {
+  const tp = document.getElementById('teleprompter');
+  tp.addEventListener('touchstart', (e) => {
+    if (recording) return;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }, { passive: true });
+
+  tp.addEventListener('touchend', (e) => {
+    if (recording) return;
+    if (!batches[currentBatchIdx]) return;
+    const dy = touchStartY - e.changedTouches[0].clientY;
+    const dt = Date.now() - touchStartTime;
+    const threshold = 40;
+    if (Math.abs(dy) > threshold && dt < 500) {
+      if (dy > 0) navigateSentence(1);
+      else navigateSentence(-1);
+    }
+  }, { passive: true });
+})();
+
+function navigateSentence(dir) {
+  if (recording) return;
+  const batch = batches[currentBatchIdx];
+  const newIdx = currentSentenceIdx + dir;
+  if (newIdx < 0 || newIdx >= batch.sentences.length) return;
+  currentSentenceIdx = newIdx;
+  renderTeleprompter(dir > 0 ? 'up' : 'down');
+  updateRecControls();
+}
+
+// ========== SENTENCE GRID ==========
+function openSentenceGrid() {
+  if (recording) return;
+  const batch = batches[currentBatchIdx];
+  if (!batch) return;
+  const body = document.getElementById('sgBody');
+  body.innerHTML = '';
+  for (let i = 0; i < batch.sentences.length; i++) {
+    const s = batch.sentences[i];
+    const cell = document.createElement('div');
+    let cls = 'sg-cell';
+    if (s.recorded) cls += ' recorded';
+    if (i === currentSentenceIdx) cls += ' current';
+    cell.className = cls;
+    cell.textContent = s.num;
+    cell.onclick = () => {
+      currentSentenceIdx = i;
+      closeSentenceGrid();
+      renderTeleprompter();
+      updateRecControls();
+    };
+    body.appendChild(cell);
+  }
+  document.getElementById('sentenceGrid').classList.remove('hidden');
+}
+
+function closeSentenceGrid() {
+  document.getElementById('sentenceGrid').classList.add('hidden');
+}
+
+// ========== RECORDING LOGIC ==========
+function toggleRecord() {
+  if (recording) stopRecord();
+  else startRecord();
+}
+
+async function startRecord() {
+  if (recording) return;
+
+  if (!micReady) {
+    document.getElementById('recStatusText').textContent = 'Requesting mic\u2026';
+    const ok = await ensureMic();
+    if (!ok) {
+      document.getElementById('recStatusText').textContent = 'Mic denied \u2014 check browser settings';
+      document.getElementById('recStatus').className = 'rec-status error';
+      return;
+    }
+  }
+
+  recording = true;
+  chunks = [];
+
+  processor = audioCtx.createScriptProcessor(4096, 1, 1);
+  processor.onaudioprocess = (e) => {
+    if (recording) {
+      chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    }
+  };
+  source.connect(processor);
+  processor.connect(audioCtx.destination);
+
+  document.getElementById('recBtn').classList.add('recording');
+  document.getElementById('recBtn').classList.remove('recorded');
+  document.getElementById('recStatusText').textContent = 'Recording\u2026';
+  document.getElementById('recStatus').className = 'rec-status recording';
+  document.getElementById('playBtn').disabled = true;
+  document.getElementById('canvasWrap').classList.add('visible');
+  document.getElementById('recTimerDisplay').classList.add('recording');
+
+  recStartTime = Date.now();
+  updateRecTimerDisplay();
+  recTimerInterval = setInterval(updateRecTimerDisplay, 100);
+
+  // Start bar waveform
+  initBarWaveform();
+}
+
+function updateRecTimerDisplay() {
+  const elapsed = (Date.now() - recStartTime) / 1000;
+  document.getElementById('recTimerDisplay').textContent = elapsed.toFixed(1) + 's';
+}
+
+async function stopRecord() {
+  if (!recording) return;
+  recording = false;
+
+  if (recTimerInterval) { clearInterval(recTimerInterval); recTimerInterval = null; }
+
+  if (processor) { processor.disconnect(); processor = null; }
+  document.getElementById('recBtn').classList.remove('recording');
+  document.getElementById('recStatusText').textContent = 'Saving\u2026';
+  document.getElementById('recStatus').className = 'rec-status';
+
+  let totalLen = 0;
+  for (const c of chunks) totalLen += c.length;
+  const pcm = new Float32Array(totalLen);
+  let off = 0;
+  for (const c of chunks) { pcm.set(c, off); off += c.length; }
+
+  if (pcm.length < 100) {
+    document.getElementById('recStatusText').textContent = 'Too short, try again';
+    document.getElementById('recStatus').className = 'rec-status error';
+    document.getElementById('canvasWrap').classList.remove('visible');
+    document.getElementById('recTimerDisplay').classList.remove('recording');
+    document.getElementById('recTimerDisplay').textContent = '';
+    return;
+  }
+
+  drawCapturedWaveform(pcm);
+
+  const sr = audioCtx.sampleRate;
+  const wav = encodeWAV(pcm, sr);
+  const batch = batches[currentBatchIdx];
+  const cur = batch.sentences[currentSentenceIdx];
+
+  try {
+    const resp = await fetch(API_BASE + '/api/clips/' + cur.num, { method: 'POST', body: wav });
+    const result = await resp.json();
+    if (result.ok) {
+      cur.recorded = true;
+      autoSetRefIfNeeded();
+      const elapsed = ((Date.now() - recStartTime) / 1000).toFixed(1);
+      document.getElementById('recTimerDisplay').textContent = result.duration + 's';
+      document.getElementById('recTimerDisplay').classList.remove('recording');
+      document.getElementById('recStatusText').textContent = 'Saved';
+      document.getElementById('recStatus').className = 'rec-status saved';
+      renderTeleprompter();
+      updateRecControls();
+
+      setTimeout(() => {
+        if (recording) return;
+        const nextUnrec = findNextUnrecorded();
+        if (nextUnrec !== null) {
+          currentSentenceIdx = nextUnrec;
+          renderTeleprompter('up');
+          updateRecControls();
+        }
+      }, 800);
+    } else {
+      document.getElementById('recStatusText').textContent = result.error || 'Save failed';
+      document.getElementById('recStatus').className = 'rec-status error';
+    }
+  } catch (e) {
+    document.getElementById('recStatusText').textContent = 'Upload failed';
+    document.getElementById('recStatus').className = 'rec-status error';
+  }
+}
+
+function findNextUnrecorded() {
+  const batch = batches[currentBatchIdx];
+  for (let i = currentSentenceIdx + 1; i < batch.sentences.length; i++) {
+    if (!batch.sentences[i].recorded) return i;
+  }
+  for (let i = 0; i < currentSentenceIdx; i++) {
+    if (!batch.sentences[i].recorded) return i;
+  }
+  return null;
+}
+
+async function playCurrentClip() {
+  const batch = batches[currentBatchIdx];
+  const cur = batch.sentences[currentSentenceIdx];
+  try {
+    const resp = await fetch(API_BASE + '/api/clips/' + cur.num);
+    if (!resp.ok) return;
+    const buf = await resp.arrayBuffer();
+    await speakerPlay(buf);
+  } catch(e) {}
+}
+
+async function redoCurrentClip() {
+  const batch = batches[currentBatchIdx];
+  const cur = batch.sentences[currentSentenceIdx];
+  await fetch(API_BASE + '/api/clips/' + cur.num, { method: 'DELETE' });
+  cur.recorded = false;
+  renderTeleprompter();
+  updateRecControls();
+}
+
+// ========== WAVEFORM (BAR STYLE) ==========
+function initWaveform() {
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+}
+
+function initBarWaveform() {
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+  const canvas = document.getElementById('waveform');
+  if (!canvas || !analyser) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * dpr;
+  canvas.height = canvas.clientHeight * dpr;
+  ctx.scale(dpr, dpr);
+
+  analyser.fftSize = 256;
+  analyser.smoothingTimeConstant = 0.6;
+  const freqBuf = new Uint8Array(analyser.frequencyBinCount);
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  const barWidth = 3;
+  const barGap = 2;
+  const totalBarWidth = barWidth + barGap;
+  const numBars = Math.floor(w / totalBarWidth);
+
+  function draw() {
+    if (!recording) {
+      cancelAnimationFrame(animFrame);
+      animFrame = null;
+      return;
+    }
+    animFrame = requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(freqBuf);
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Map frequency bins to bars, focusing on voice range
+    const usableBins = Math.min(freqBuf.length, numBars * 2);
+    const step = Math.max(1, Math.floor(usableBins / numBars));
+    for (let i = 0; i < numBars; i++) {
+      let max = 0;
+      for (let j = 0; j < step; j++) {
+        const idx = i * step + j;
+        if (idx < freqBuf.length && freqBuf[idx] > max) max = freqBuf[idx];
+      }
+      // Normalize 0-255 to 0-1, apply power curve for more drama
+      const norm = max / 255;
+      const scaled = Math.pow(norm, 0.7);
+      const barH = Math.max(2, scaled * h * 0.9);
+      const x = i * totalBarWidth;
+      const y = (h - barH) / 2;
+      ctx.fillStyle = '#ff006e';
+      ctx.fillRect(x, y, barWidth, barH);
+    }
+  }
+  draw();
+}
+
+function drawCapturedWaveform(pcm) {
+  const canvas = document.getElementById('waveform');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const barWidth = 3;
+  const barGap = 2;
+  const totalBarWidth = barWidth + barGap;
+  const numBars = Math.floor(w / totalBarWidth);
+  const step = Math.floor(pcm.length / numBars);
+
+  for (let i = 0; i < numBars; i++) {
+    let sum = 0;
+    for (let j = 0; j < step; j++) {
+      sum += Math.abs(pcm[i * step + j] || 0);
+    }
+    const avg = sum / step;
+    const barH = Math.max(2, avg * h * 2);
+    const x = i * totalBarWidth;
+    const y = (h - barH) / 2;
+    ctx.fillStyle = '#06ffa5';
+    ctx.fillRect(x, y, barWidth, barH);
+  }
+}
+
+// ========== ENCODE WAV ==========
+function encodeWAV(samples, sampleRate) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+
+  writeStr(0, 'RIFF');
+  v.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true);
+  v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  v.setUint32(40, samples.length * 2, true);
+
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+// ========== REFERENCE CLIP ==========
+let currentRefNum = null;
+
+async function loadRefClip() {
+  try {
+    const resp = await fetch(API_BASE + '/api/ref-clip');
+    const data = await resp.json();
+    currentRefNum = data.clip_num;
+  } catch(e) {}
+}
+
+async function autoSetRefIfNeeded() {
+  if (currentRefNum !== null) return;
+  const recorded = sentences.filter(s => s.recorded);
+  if (recorded.length === 0) return;
+  const first = recorded[0];
+  await setRef(first.num);
+}
+
+async function setRef(num) {
+  try {
+    const resp = await fetch(API_BASE + '/api/ref-clip/' + num, { method: 'POST' });
+    const data = await resp.json();
+    if (data.ok) {
+      currentRefNum = num;
+    }
+  } catch(e) {}
+}
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ========== CHECK TRAINING ON LOAD ==========
+async function checkTrainingOnLoad() {
+  try {
+    const resp = await fetch(API_BASE + '/api/train/status');
+    const data = await resp.json();
+    if (data.status === 'training' || data.status === 'encoding' || data.status === 'preparing') {
+      navigateToScreen('training', 'forward');
+      renderTrainingScreen(data);
+      startTrainingPoll();
+    }
+  } catch(e) {}
+}
+
+// ========== PREPROCESS SCREEN ==========
+let ppPollTimer = null;
+let ppRerecordingNum = null;
+let ppRerecordingChunks = [];
+let ppRerecordingProcessor = null;
+let ppIsRerecording = false;
+
+function startPreprocess() {
+  navigateToScreen('preprocess', 'forward');
+  ppStartVerification();
+}
+
+function ppBackToHub() {
+  if (ppPollTimer) { clearInterval(ppPollTimer); ppPollTimer = null; }
+  ppStopRerecord();
+  navigateToScreen('hub', 'back');
+}
+
+async function ppStartVerification() {
+  const body = document.getElementById('ppBody');
+  const bottom = document.getElementById('ppBottom');
+  bottom.innerHTML = '';
+  body.innerHTML =
+    '<div class="phase-indicator">' +
+      '<div class="phase-circle active">1</div>' +
+      '<div class="phase-line"></div>' +
+      '<div class="phase-circle">2</div>' +
+      '<div class="phase-line"></div>' +
+      '<div class="phase-circle">3</div>' +
+    '</div>' +
+    '<div class="pp-running">' +
+      '<div class="pp-spinner"></div>' +
+      '<div class="pp-progress-text" id="ppProgressText">Starting verification...</div>' +
+      '<div class="pp-progress-bar"><div class="pp-progress-fill" id="ppProgressFill" style="width:0%"></div></div>' +
+    '</div>';
+
+  try {
+    const resp = await fetch(API_BASE + '/api/preprocess', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cer_threshold: 0.15 })
+    });
+    const data = await resp.json();
+    if (data.error) {
+      body.innerHTML =
+        '<div class="pp-running">' +
+          '<div style="font-size:14px;color:var(--pink)">' + escapeHtml(data.error) + '</div>' +
+        '</div>';
+      bottom.innerHTML = '<button class="pp-btn pp-btn-secondary" onclick="ppBackToHub()">Back</button>';
+      return;
+    }
+  } catch(e) {
+    body.innerHTML =
+      '<div class="pp-running">' +
+        '<div style="font-size:14px;color:var(--pink)">Failed to start preprocess</div>' +
+      '</div>';
+    bottom.innerHTML = '<button class="pp-btn pp-btn-secondary" onclick="ppBackToHub()">Back</button>';
+    return;
+  }
+
+  ppPollTimer = setInterval(ppPollStatus, 500);
+}
+
+async function ppPollStatus() {
+  try {
+    const resp = await fetch(API_BASE + '/api/preprocess/status');
+    const data = await resp.json();
+
+    if (data.status === 'running') {
+      const pct = data.total > 0 ? (data.progress / data.total * 100) : 0;
+      const el = document.getElementById('ppProgressText');
+      if (el) el.textContent = 'Verifying clip ' + data.progress + ' of ' + data.total + '...';
+      const fill = document.getElementById('ppProgressFill');
+      if (fill) fill.style.width = pct.toFixed(1) + '%';
+    } else if (data.status === 'complete') {
+      if (ppPollTimer) { clearInterval(ppPollTimer); ppPollTimer = null; }
+      ppRenderComplete(data);
+    }
+  } catch(e) {}
+}
+
+function ppRenderComplete(data) {
+  const body = document.getElementById('ppBody');
+  const bottom = document.getElementById('ppBottom');
+  const nVerified = data.verified ? data.verified.length : 0;
+  const nFlagged = data.flagged ? data.flagged.length : 0;
+
+  let phaseHtml =
+    '<div class="phase-indicator">' +
+      '<div class="phase-circle done">&#10003;</div>' +
+      '<div class="phase-line done"></div>' +
+      '<div class="phase-circle active">2</div>' +
+      '<div class="phase-line"></div>' +
+      '<div class="phase-circle">3</div>' +
+    '</div>';
+
+  if (nFlagged === 0) {
+    body.innerHTML = phaseHtml +
+      '<div class="pp-success">' +
+        '<div class="pp-check-icon">&#10003;</div>' +
+        '<div class="pp-success-text">All ' + nVerified + ' clips verified</div>' +
+        '<div style="font-size:13px;color:var(--color-text-muted)">Every clip matched its expected text.</div>' +
+      '</div>';
+    bottom.innerHTML = '<button class="pp-btn pp-btn-primary" onclick="ppGoToRefSelect()">Select Reference &#8594;</button>';
+  } else {
+    body.innerHTML = phaseHtml +
+      '<div class="pp-results-summary">' +
+        '<div class="pp-stat-block"><div class="pp-stat-num green">' + nVerified + '</div><div class="pp-stat-label">Verified</div></div>' +
+        '<div class="pp-stat-block"><div class="pp-stat-num amber">' + nFlagged + '</div><div class="pp-stat-label">Flagged</div></div>' +
+      '</div>' +
+      '<div class="pp-flagged-list" id="ppFlaggedList"></div>';
+
+    const list = document.getElementById('ppFlaggedList');
+    for (const f of data.flagged) {
+      list.appendChild(ppCreateFlagCard(f));
+    }
+
+    bottom.innerHTML =
+      '<button class="pp-btn pp-btn-primary" onclick="ppGoToRefSelect()">Skip flagged &amp; continue &#8594;</button>' +
+      '<div class="pp-flagged-count" id="ppFlaggedCount">' + nFlagged + ' flagged clip' + (nFlagged !== 1 ? 's' : '') + ' remaining</div>';
+  }
+}
+
+function ppCreateFlagCard(f) {
+  const card = document.createElement('div');
+  card.className = 'pp-flag-card';
+  card.setAttribute('data-clip-num', f.clip_num);
+  const cerPct = (f.cer * 100).toFixed(0);
+  const truncText = f.text.length > 80 ? f.text.substring(0, 77) + '...' : f.text;
+  const truncASR = f.asr_transcript ? (f.asr_transcript.length > 80 ? f.asr_transcript.substring(0, 77) + '...' : f.asr_transcript) : '(empty)';
+  card.innerHTML =
+    '<div class="pp-flag-top">' +
+      '<span class="pp-flag-num">#' + f.clip_num + '</span>' +
+      '<span class="pp-flag-cer">CER ' + cerPct + '%</span>' +
+    '</div>' +
+    '<div class="pp-flag-expected">' + escapeHtml(truncText) + '</div>' +
+    '<div class="pp-flag-heard">' + escapeHtml(truncASR) + '</div>' +
+    '<div class="pp-flag-actions">' +
+      '<button class="pp-flag-play" onclick="ppPlayClip(' + f.clip_num + ', event)">&#9654; Play</button>' +
+      '<button class="pp-flag-rerec" id="ppRerec' + f.clip_num + '" onclick="ppToggleRerecord(' + f.clip_num + ', event)">&#9679; Re-record</button>' +
+      '<span class="pp-flag-status" id="ppFlagStatus' + f.clip_num + '"></span>' +
+    '</div>';
+  return card;
+}
+
+async function ppPlayClip(num, event) {
+  if (event) event.stopPropagation();
+  try {
+    const resp = await fetch(API_BASE + '/api/clips/' + num);
+    if (!resp.ok) return;
+    const buf = await resp.arrayBuffer();
+    await speakerPlay(buf);
+  } catch(e) {}
+}
+
+async function ppToggleRerecord(num, event) {
+  if (event) event.stopPropagation();
+
+  if (ppIsRerecording && ppRerecordingNum === num) {
+    ppStopRerecordAndSave(num);
+    return;
+  }
+
+  if (ppIsRerecording) ppStopRerecord();
+
+  if (!micReady) {
+    const ok = await ensureMic();
+    if (!ok) return;
+  }
+
+  ppIsRerecording = true;
+  ppRerecordingNum = num;
+  ppRerecordingChunks = [];
+
+  ppRerecordingProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+  ppRerecordingProcessor.onaudioprocess = (e) => {
+    if (ppIsRerecording) {
+      ppRerecordingChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    }
+  };
+  source.connect(ppRerecordingProcessor);
+  ppRerecordingProcessor.connect(audioCtx.destination);
+
+  const btn = document.getElementById('ppRerec' + num);
+  if (btn) {
+    btn.classList.add('recording-active');
+    btn.innerHTML = '&#9632; Stop';
+  }
+  const st = document.getElementById('ppFlagStatus' + num);
+  if (st) { st.textContent = 'Recording...'; st.className = 'pp-flag-status'; }
+}
+
+function ppStopRerecord() {
+  if (ppRerecordingProcessor) {
+    ppRerecordingProcessor.disconnect();
+    ppRerecordingProcessor = null;
+  }
+  if (ppRerecordingNum !== null) {
+    const btn = document.getElementById('ppRerec' + ppRerecordingNum);
+    if (btn) {
+      btn.classList.remove('recording-active');
+      btn.innerHTML = '&#9679; Re-record';
+    }
+  }
+  ppIsRerecording = false;
+  ppRerecordingNum = null;
+  ppRerecordingChunks = [];
+}
+
+async function ppStopRerecordAndSave(num) {
+  ppIsRerecording = false;
+  if (ppRerecordingProcessor) {
+    ppRerecordingProcessor.disconnect();
+    ppRerecordingProcessor = null;
+  }
+
+  const btn = document.getElementById('ppRerec' + num);
+  if (btn) {
+    btn.classList.remove('recording-active');
+    btn.innerHTML = '&#9679; Re-record';
+  }
+
+  const chunks = ppRerecordingChunks;
+  ppRerecordingChunks = [];
+  ppRerecordingNum = null;
+
+  let totalLen = 0;
+  for (const c of chunks) totalLen += c.length;
+  const pcm = new Float32Array(totalLen);
+  let off = 0;
+  for (const c of chunks) { pcm.set(c, off); off += c.length; }
+
+  if (pcm.length < 100) {
+    const st = document.getElementById('ppFlagStatus' + num);
+    if (st) { st.textContent = 'Too short'; st.className = 'pp-flag-status fail'; }
+    return;
+  }
+
+  const sr = audioCtx.sampleRate;
+  const wav = encodeWAV(pcm, sr);
+
+  const st = document.getElementById('ppFlagStatus' + num);
+  if (st) { st.textContent = 'Saving...'; st.className = 'pp-flag-status saving'; }
+
+  try {
+    const saveResp = await fetch(API_BASE + '/api/clips/' + num, { method: 'POST', body: wav });
+    const saveData = await saveResp.json();
+    if (!saveData.ok) {
+      if (st) { st.textContent = 'Save failed'; st.className = 'pp-flag-status fail'; }
+      return;
+    }
+
+    if (st) { st.textContent = 'Verifying...'; st.className = 'pp-flag-status saving'; }
+    const vResp = await fetch(API_BASE + '/api/preprocess/reverify/' + num, { method: 'POST' });
+    const vData = await vResp.json();
+
+    if (vData.passed) {
+      if (st) { st.textContent = 'Passed!'; st.className = 'pp-flag-status pass'; }
+      const card = document.querySelector('.pp-flag-card[data-clip-num="' + num + '"]');
+      if (card) {
+        card.classList.add('passed');
+        setTimeout(() => {
+          card.classList.add('removing');
+          setTimeout(() => card.remove(), 400);
+        }, 600);
+      }
+      ppUpdateFlaggedCount();
+    } else {
+      if (st) { st.textContent = 'CER ' + (vData.cer * 100).toFixed(0) + '%'; st.className = 'pp-flag-status fail'; }
+      const cerEl = document.querySelector('.pp-flag-card[data-clip-num="' + num + '"] .pp-flag-cer');
+      if (cerEl) cerEl.textContent = 'CER ' + (vData.cer * 100).toFixed(0) + '%';
+      const heardEl = document.querySelector('.pp-flag-card[data-clip-num="' + num + '"] .pp-flag-heard');
+      if (heardEl) heardEl.textContent = vData.transcript || '(empty)';
+    }
+  } catch(e) {
+    if (st) { st.textContent = 'Error'; st.className = 'pp-flag-status fail'; }
+  }
+}
+
+function ppUpdateFlaggedCount() {
+  setTimeout(() => {
+    const remaining = document.querySelectorAll('.pp-flag-card:not(.removing)').length;
+    const countEl = document.getElementById('ppFlaggedCount');
+    if (countEl) {
+      if (remaining === 0) {
+        countEl.textContent = 'All clips verified!';
+      } else {
+        countEl.textContent = remaining + ' flagged clip' + (remaining !== 1 ? 's' : '') + ' remaining';
+      }
+    }
+  }, 500);
+}
+
+function ppGoToRefSelect() {
+  if (ppPollTimer) { clearInterval(ppPollTimer); ppPollTimer = null; }
+  ppStopRerecord();
+  navigateToScreen('ref-select', 'forward');
+  rsLoadRecommendations();
+}
+
+// ========== REF SELECT SCREEN ==========
+let rsSelectedNum = null;
+let rsRecommendations = [];
+
+function rsBack() {
+  navigateToScreen('preprocess', 'back');
+  ppPollStatus();
+}
+
+async function rsLoadRecommendations() {
+  const body = document.getElementById('rsBody');
+  const bottom = document.getElementById('rsBottom');
+  rsSelectedNum = null;
+
+  body.innerHTML =
+    '<div class="phase-indicator">' +
+      '<div class="phase-circle done">&#10003;</div>' +
+      '<div class="phase-line done"></div>' +
+      '<div class="phase-circle active">2</div>' +
+      '<div class="phase-line"></div>' +
+      '<div class="phase-circle">3</div>' +
+    '</div>' +
+    '<div class="rs-intro">Pick the clip that sounds most like your natural voice. This clip teaches the model what you sound like.</div>' +
+    '<div class="pp-running" style="padding:20px"><div class="pp-spinner"></div><div style="font-size:13px;color:var(--color-text-muted)">Analyzing clips...</div></div>';
+  bottom.innerHTML = '';
+
+  try {
+    const resp = await fetch(API_BASE + '/api/recommend-ref');
+    const data = await resp.json();
+    rsRecommendations = data.recommendations || data;
+  } catch(e) {
+    body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--pink)">Failed to load recommendations</div>';
+    return;
+  }
+
+  if (!rsRecommendations.length) {
+    body.innerHTML = '<div style="padding:40px;text-align:center;color:var(--color-text-muted)">No clips available for reference</div>';
+    return;
+  }
+
+  // Check if custom ref already exists
+  let customRefExists = false;
+  try {
+    const cResp = await fetch(API_BASE + '/api/clips/0');
+    customRefExists = cResp.ok;
+  } catch(e) {}
+
+  let html =
+    '<div class="phase-indicator">' +
+      '<div class="phase-circle done">&#10003;</div>' +
+      '<div class="phase-line done"></div>' +
+      '<div class="phase-circle active">2</div>' +
+      '<div class="phase-line"></div>' +
+      '<div class="phase-circle">3</div>' +
+    '</div>' +
+    '<div class="rs-intro">Pick the clip that sounds most like your natural voice. This clip teaches the model what you sound like.</div>';
+
+  // Custom reference recording card
+  html += '<div class="rs-card" id="rsCard0" style="border-color:var(--color-primary);background:rgba(6,255,165,0.04)">';
+  html += '<div class="rs-badge" style="background:var(--color-primary);color:var(--color-bg)">BEST OPTION</div>';
+  html += '<div class="rs-card-text" style="font-size:15px;line-height:1.5;margin:8px 0 4px">Record a new clip with a neutral, calm tone:</div>';
+  html += '<div class="rs-card-text" style="color:var(--color-text);font-style:italic;margin-bottom:10px">' +
+    '"The morning light filtered through the window as I sat down with my coffee and opened my laptop to start the day."' +
+    '</div>';
+  html += '<div class="rs-tags"><span class="rs-tag">neutral tone</span><span class="rs-tag">ideal phonemes</span><span class="rs-tag">designed for cloning</span></div>';
+  html += '<div class="rs-card-actions">';
+  if (customRefExists) {
+    html += '<button class="rs-play-btn" onclick="rsPlayClip(0, event)">&#9654; Play</button>';
+    html += '<button class="rs-play-btn" onclick="rsStartCustomRecord(event)" style="margin-left:4px">&#9679; Re-record</button>';
+    html += '<button class="rs-use-btn" onclick="rsSelectClip(0, event)">USE</button>';
+  } else {
+    html += '<button class="rs-use-btn" onclick="rsStartCustomRecord(event)" style="background:var(--color-primary);color:var(--color-bg)">&#9679; Record</button>';
+  }
+  html += '</div>';
+  html += '</div>';
+
+  html += '<div style="text-align:center;color:var(--color-text-muted);font-size:12px;margin:12px 0 8px">or pick from your existing clips:</div>';
+
+  for (let i = 0; i < rsRecommendations.length; i++) {
+    const r = rsRecommendations[i];
+    const truncText = r.text.length > 60 ? r.text.substring(0, 57) + '...' : r.text;
+    const scorePct = Math.round(r.score * 100);
+    const filledDots = Math.round(r.score * 10);
+    const isRec = i === 0;
+
+    html += '<div class="rs-card" id="rsCard' + r.num + '" data-num="' + r.num + '">';
+    if (isRec) html += '<div class="rs-badge">RECOMMENDED</div>';
+    html += '<div class="rs-card-top"><span class="rs-card-num">#' + r.num + '</span><span class="rs-card-dur">' + r.duration + 's</span></div>';
+    html += '<div class="rs-card-text">' + escapeHtml(truncText) + '</div>';
+
+    // Quality dot bar
+    html += '<div class="rs-quality-dots">';
+    for (let d = 0; d < 10; d++) {
+      html += '<div class="rs-quality-dot' + (d < filledDots ? ' filled' : '') + '"></div>';
+    }
+    html += '<span class="rs-quality-pct">' + scorePct + '%</span>';
+    html += '</div>';
+
+    html += '<div class="rs-tags">';
+    for (const reason of (r.reasons || [])) {
+      html += '<span class="rs-tag">' + escapeHtml(reason) + '</span>';
+    }
+    html += '</div>';
+    html += '<div class="rs-card-actions">' +
+      '<button class="rs-play-btn" onclick="rsPlayClip(' + r.num + ', event)">&#9654; Play</button>' +
+      '<button class="rs-use-btn" onclick="rsSelectClip(' + r.num + ', event)">USE</button>' +
+    '</div>';
+    html += '</div>';
+  }
+
+  body.innerHTML = html;
+  bottom.innerHTML = '<button class="rs-start-btn hidden" id="rsStartBtn" onclick="rsStartTraining()">Start Training</button>';
+}
+
+// -- Custom reference recording --
+let rsCustomRecording = false;
+let rsCustomProcessor = null;
+let rsCustomChunks = [];
+
+let rsCustomStream = null;
+let rsCustomSource = null;
+let rsCustomAudioCtx = null;
+
+async function rsStartCustomRecord(event) {
+  if (event) event.stopPropagation();
+
+  if (rsCustomRecording) {
+    rsStopCustomRecord();
+    return;
+  }
+
+  // Request mic access directly (don't rely on earlier recording session)
+  try {
+    if (!rsCustomAudioCtx) {
+      rsCustomStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      rsCustomAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      rsCustomSource = rsCustomAudioCtx.createMediaStreamSource(rsCustomStream);
+    }
+  } catch(e) {
+    alert('Microphone access denied. Please allow microphone access and try again.');
+    return;
+  }
+
+  // Resume context (iOS Safari suspends it until user gesture)
+  if (rsCustomAudioCtx.state === 'suspended') {
+    await rsCustomAudioCtx.resume();
+  }
+
+  rsCustomRecording = true;
+  rsCustomChunks = [];
+
+  rsCustomProcessor = rsCustomAudioCtx.createScriptProcessor(4096, 1, 1);
+  rsCustomProcessor.onaudioprocess = function(e) {
+    if (!rsCustomRecording) return;
+    const inp = e.inputBuffer.getChannelData(0);
+    rsCustomChunks.push(new Float32Array(inp));
+  };
+  rsCustomSource.connect(rsCustomProcessor);
+  rsCustomProcessor.connect(rsCustomAudioCtx.destination);
+
+  // Update UI to show recording state
+  const card = document.getElementById('rsCard0');
+  const actions = card.querySelector('.rs-card-actions');
+  actions.innerHTML =
+    '<button class="rs-use-btn" id="rsCustomStopBtn" style="background:var(--pink);color:white;animation:pulse 1s infinite">&#9632; Stop Recording</button>';
+  document.getElementById('rsCustomStopBtn').addEventListener('click', function(ev) {
+    ev.stopPropagation();
+    rsStopCustomRecord();
+  });
+}
+
+async function rsStopCustomRecord() {
+  rsCustomRecording = false;
+
+  // Immediate visual feedback
+  const card = document.getElementById('rsCard0');
+  const actions = card ? card.querySelector('.rs-card-actions') : null;
+  if (actions) actions.innerHTML = '<span style="color:var(--color-text-muted);font-size:13px">Processing...</span>';
+
+  if (rsCustomProcessor) {
+    rsCustomProcessor.disconnect();
+    rsCustomProcessor = null;
+  }
+
+  if (rsCustomChunks.length === 0) {
+    if (actions) actions.innerHTML = '<span style="color:var(--pink);font-size:13px">No audio captured. Try again.</span>' +
+      '<button class="rs-use-btn" style="margin-left:8px;background:var(--color-primary);color:var(--color-bg)" onclick="rsStartCustomRecord(event)">&#9679; Record</button>';
+    return;
+  }
+
+  // Merge chunks
+  let total = 0;
+  for (const c of rsCustomChunks) total += c.length;
+  const pcm = new Float32Array(total);
+  let off = 0;
+  for (const c of rsCustomChunks) { pcm.set(c, off); off += c.length; }
+
+  const sr = rsCustomAudioCtx.sampleRate;
+  const wav = encodeWAV(pcm, sr);
+
+  // Save via custom ref endpoint
+  actions.innerHTML = '<span style="color:var(--color-text-muted);font-size:13px">Saving...</span>';
+
+  try {
+    const resp = await fetch(API_BASE + '/api/ref-clip/custom', { method: 'POST', body: wav });
+    const data = await resp.json();
+    if (data.ok) {
+      actions.innerHTML =
+        '<button class="rs-play-btn" onclick="rsPlayClip(0, event)">&#9654; Play</button>' +
+        '<button class="rs-play-btn" onclick="rsStartCustomRecord(event)" style="margin-left:4px">&#9679; Re-record</button>' +
+        '<button class="rs-use-btn" onclick="rsSelectClip(0, event)">USE</button>';
+      // Auto-select it
+      rsSelectClip(0, null);
+    } else {
+      actions.innerHTML = '<span style="color:var(--pink)">Save failed</span>' +
+        '<button class="rs-play-btn" onclick="rsStartCustomRecord(event)" style="margin-left:8px">&#9679; Retry</button>';
+    }
+  } catch(e) {
+    actions.innerHTML = '<span style="color:var(--pink)">Error</span>';
+  }
+}
+
+async function rsPlayClip(num, event) {
+  if (event) event.stopPropagation();
+  try {
+    const resp = await fetch(API_BASE + '/api/clips/' + num);
+    if (!resp.ok) return;
+    const buf = await resp.arrayBuffer();
+    await speakerPlay(buf);
+  } catch(e) {}
+}
+
+async function rsSelectClip(num, event) {
+  if (event) event.stopPropagation();
+
+  document.querySelectorAll('.rs-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('rsCard' + num);
+  if (card) card.classList.add('selected');
+
+  rsSelectedNum = num;
+
+  try {
+    await fetch(API_BASE + '/api/ref-clip/' + num, { method: 'POST' });
+    currentRefNum = num;
+  } catch(e) {}
+
+  const btn = document.getElementById('rsStartBtn');
+  if (btn) {
+    btn.classList.remove('hidden');
+    btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+async function rsStartTraining() {
+  navigateToScreen('training', 'forward');
+  trStartTraining();
+}
+
+// ========== TRAINING SCREEN ==========
+let trPollTimer = null;
+let trLossHistory = [];
+let trValLossHistory = [];
+
+async function trStartTraining() {
+  trLossHistory = [];
+  trValLossHistory = [];
+
+  const body = document.getElementById('trBody');
+  body.innerHTML =
+    '<div class="tr-spinner-wrap">' +
+      '<div class="pp-spinner"></div>' +
+      '<div class="tr-message">Starting training pipeline...</div>' +
+    '</div>';
+  document.getElementById('trBottom').innerHTML = '';
+  document.getElementById('trHeaderTitle').innerHTML = 'training <span class="status-word">in progress</span>';
+
+  try {
+    const resp = await fetch(API_BASE + '/api/train/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ speaker: 'hrag', epochs: 10 })
+    });
+    const data = await resp.json();
+    if (data.error) {
+      renderTrainingScreen({ status: 'error', message: data.error });
+      return;
+    }
+  } catch(e) {
+    renderTrainingScreen({ status: 'error', message: 'Failed to start training' });
+    return;
+  }
+
+  startTrainingPoll();
+}
+
+function startTrainingPoll() {
+  if (trPollTimer) clearInterval(trPollTimer);
+  trPollTimer = setInterval(trPollStatus, 2000);
+  trPollStatus();
+}
+
+async function trPollStatus() {
+  try {
+    const resp = await fetch(API_BASE + '/api/train/status');
+    const data = await resp.json();
+    renderTrainingScreen(data);
+
+    if (data.status === 'complete' || data.status === 'error' || data.status === 'idle') {
+      if (trPollTimer) { clearInterval(trPollTimer); trPollTimer = null; }
+    }
+  } catch(e) {}
+}
+
+function renderTrainingScreen(data) {
+  const body = document.getElementById('trBody');
+  const bottom = document.getElementById('trBottom');
+  const headerTitle = document.getElementById('trHeaderTitle');
+  const status = data.status || 'idle';
+
+  if (status === 'error') {
+    headerTitle.innerHTML = 'training <span class="status-word">failed</span>';
+    body.innerHTML =
+      '<div class="tr-error">' +
+        '<div class="tr-error-icon">&#10007;</div>' +
+        '<div class="tr-error-title">Training Failed</div>' +
+        '<div class="tr-error-msg">' + escapeHtml(data.message || 'Unknown error') + '</div>' +
+      '</div>';
+    bottom.innerHTML = '<button class="pp-btn pp-btn-secondary" onclick="navigateToScreen(\'hub\',\'back\')">Back to Hub</button>';
+    return;
+  }
+
+  if (status === 'complete') {
+    headerTitle.innerHTML = 'training <span class="status-word complete">complete</span>';
+    const checkpoint = data.checkpoint ? escapeHtml(data.checkpoint) : '';
+    const finalLoss = data.loss !== undefined ? parseFloat(data.loss).toFixed(4) : '--';
+    const elapsed = data.elapsed_s ? formatElapsed(data.elapsed_s) : '--';
+
+    let html =
+      '<div class="phase-indicator">' +
+        '<div class="phase-circle done">&#10003;</div>' +
+        '<div class="phase-line done"></div>' +
+        '<div class="phase-circle done">&#10003;</div>' +
+        '<div class="phase-line done"></div>' +
+        '<div class="phase-circle done">&#10003;</div>' +
+      '</div>';
+
+    html += '<div class="tr-progress-wrap">' +
+      '<div class="tr-progress-bar"><div class="tr-progress-fill complete" style="width:100%"></div></div>' +
+    '</div>';
+
+    html += '<div class="tr-complete">' +
+        '<div class="tr-complete-icon">&#10003;</div>' +
+        '<div class="tr-complete-title">Model ready</div>' +
+        '<div class="tr-complete-detail">' +
+          'Final loss: ' + finalLoss + '<br>' +
+          'Time: ' + elapsed +
+          (checkpoint ? '<br>Checkpoint: ' + checkpoint : '') +
+        '</div>' +
+      '</div>';
+
+    html += '<div class="tr-chart-wrap" id="trChartWrap">' +
+        '<div class="tr-chart-title">Loss Over Time</div>' +
+        '<canvas class="tr-chart-canvas" id="trChartCanvas"></canvas>' +
+        '<div class="tr-chart-legend">' +
+          '<span><span class="tr-legend-dot tr-legend-train"></span>Train</span>' +
+          '<span><span class="tr-legend-dot tr-legend-val"></span>Val</span>' +
+        '</div>' +
+      '</div>';
+
+    html += '<div class="tr-signature">' +
+      '<div class="tr-sig-dot" style="background:var(--blue)"></div>' +
+      '<div class="tr-sig-dot" style="background:var(--pink)"></div>' +
+      '<div class="tr-sig-dot" style="background:var(--yellow)"></div>' +
+      '<div class="tr-sig-dot" style="background:var(--lime)"></div>' +
+    '</div>';
+
+    body.innerHTML = html;
+    drawLossChart();
+    bottom.innerHTML = '<button class="pp-btn pp-btn-primary" onclick="navigateToScreen(\'hub\',\'back\')">Back to Hub</button>';
+    return;
+  }
+
+  if (status === 'idle') {
+    headerTitle.innerHTML = 'training';
+    body.innerHTML = '<div class="tr-spinner-wrap"><div style="font-size:13px;color:var(--color-text-muted)">No training in progress</div></div>';
+    bottom.innerHTML = '<button class="pp-btn pp-btn-secondary" onclick="navigateToScreen(\'hub\',\'back\')">Back to Hub</button>';
+    return;
+  }
+
+  // Active states: preparing, encoding, training
+  headerTitle.innerHTML = 'training <span class="status-word">in progress</span>';
+  const phaseOrder = ['preparing', 'encoding', 'training', 'complete'];
+  const currentPhaseIdx = phaseOrder.indexOf(status);
+  const progressPct = data.progress_pct || 0;
+  const epoch = data.epoch || 0;
+  const totalEpochs = data.total_epochs || 10;
+  const loss = data.loss !== undefined ? parseFloat(data.loss) : null;
+  const valLoss = data.val_loss !== undefined ? parseFloat(data.val_loss) : null;
+  const elapsed = data.elapsed_s ? formatElapsed(data.elapsed_s) : '--';
+  const msg = data.message || '';
+
+  if (loss !== null && status === 'training') {
+    trLossHistory.push(loss);
+  }
+  if (valLoss !== null && status === 'training') {
+    while (trValLossHistory.length < trLossHistory.length - 1) trValLossHistory.push(null);
+    trValLossHistory.push(valLoss);
+  }
+
+  let html = '';
+
+  // Phase indicator
+  html += '<div class="phase-indicator">';
+  const phaseLabels = ['preprocess', 'select ref', 'train'];
+  for (let i = 0; i < 3; i++) {
+    let cls = '';
+    if (i < currentPhaseIdx + 2) cls = 'done';
+    if (i === 2 && currentPhaseIdx < 3) cls = 'active';
+    html += '<div class="phase-circle ' + cls + '">' + (cls === 'done' ? '&#10003;' : (i + 1)) + '</div>';
+    if (i < 2) html += '<div class="phase-line' + (i < 2 ? ' done' : '') + '"></div>';
+  }
+  html += '</div>';
+
+  // Master progress bar
+  html += '<div class="tr-progress-wrap">' +
+    '<div class="tr-progress-label"><span>' + escapeHtml(msg) + '</span><span>' + Math.round(progressPct) + '%</span></div>' +
+    '<div class="tr-progress-bar"><div class="tr-progress-fill" style="width:' + progressPct + '%"></div></div>' +
+  '</div>';
+
+  if (status === 'training') {
+    html += '<div class="tr-stats">';
+    html += '<div class="tr-stat-card"><div class="tr-stat-value orange">' + epoch + '/' + totalEpochs + '</div><div class="tr-stat-label">Epoch</div></div>';
+    html += '<div class="tr-stat-card"><div class="tr-stat-value">' + (loss !== null ? loss.toFixed(4) : '--') + '</div><div class="tr-stat-label">Loss</div></div>';
+    html += '<div class="tr-stat-card"><div class="tr-stat-value">' + (valLoss !== null ? valLoss.toFixed(4) : '--') + '</div><div class="tr-stat-label">Val Loss</div></div>';
+    html += '<div class="tr-stat-card"><div class="tr-stat-value">' + elapsed + '</div><div class="tr-stat-label">Elapsed</div></div>';
+    html += '</div>';
+
+    if (trLossHistory.length > 1) {
+      html += '<div class="tr-chart-wrap" id="trChartWrap">' +
+        '<div class="tr-chart-title">Loss Over Time</div>' +
+        '<canvas class="tr-chart-canvas" id="trChartCanvas"></canvas>' +
+        '<div class="tr-chart-legend">' +
+          '<span><span class="tr-legend-dot tr-legend-train"></span>Train</span>' +
+          '<span><span class="tr-legend-dot tr-legend-val"></span>Val</span>' +
+        '</div>' +
+      '</div>';
+    }
+  } else {
+    html += '<div class="tr-spinner-wrap"><div class="pp-spinner"></div></div>';
+    html += '<div class="tr-stats">';
+    html += '<div class="tr-stat-card"><div class="tr-stat-value">' + elapsed + '</div><div class="tr-stat-label">Elapsed</div></div>';
+    html += '<div class="tr-stat-card"><div class="tr-stat-value">' + Math.round(progressPct) + '%</div><div class="tr-stat-label">Progress</div></div>';
+    html += '</div>';
+  }
+
+  body.innerHTML = html;
+  bottom.innerHTML = '';
+
+  if (trLossHistory.length > 1) {
+    requestAnimationFrame(() => drawLossChart());
+  }
+}
+
+function drawLossChart() {
+  const canvas = document.getElementById('trChartCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+
+  ctx.fillStyle = '#0f3a2e';
+  ctx.fillRect(0, 0, w, h);
+
+  if (trLossHistory.length < 2) return;
+
+  let allVals = [...trLossHistory];
+  for (const v of trValLossHistory) { if (v !== null && v !== undefined) allVals.push(v); }
+  let minV = Math.min(...allVals);
+  let maxV = Math.max(...allVals);
+  if (maxV === minV) { maxV = minV + 0.1; }
+  const pad = (maxV - minV) * 0.1;
+  minV -= pad;
+  maxV += pad;
+
+  const n = trLossHistory.length;
+  const xStep = w / (n - 1);
+
+  ctx.strokeStyle = 'rgba(255,253,248,0.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    const y = (i / 3) * h;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(255,253,248,0.25)';
+  ctx.font = '10px Inter, sans-serif';
+  ctx.textAlign = 'left';
+  for (let i = 0; i < 4; i++) {
+    const y = (i / 3) * h;
+    const val = maxV - (i / 3) * (maxV - minV);
+    ctx.fillText(val.toFixed(3), 2, y + 12);
+  }
+
+  function drawLine(data, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < data.length; i++) {
+      if (data[i] === null || data[i] === undefined) continue;
+      const x = i * xStep;
+      const y = h - ((data[i] - minV) / (maxV - minV)) * h;
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  drawLine(trLossHistory, '#ff6b35');
+  if (trValLossHistory.length > 0) {
+    drawLine(trValLossHistory, '#06ffa5');
+  }
+}
+
+function formatElapsed(secs) {
+  if (!secs) return '--';
+  secs = Math.round(secs);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  if (m > 0) return m + 'm ' + s + 's';
+  return s + 's';
+}
+
+// ========== KEYBOARD SHORTCUTS ==========
+document.addEventListener('keydown', (e) => {
+  if (currentScreen === 'recording') {
+    if (e.code === 'Space') { e.preventDefault(); toggleRecord(); }
+    if (e.code === 'ArrowDown' || e.code === 'ArrowRight') navigateSentence(1);
+    if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') navigateSentence(-1);
+    if (e.code === 'KeyP') playCurrentClip();
+    if (e.code === 'KeyR' && !recording) redoCurrentClip();
+    if (e.code === 'Escape') backToHub();
+    if (e.code === 'KeyG') openSentenceGrid();
+  } else if (currentScreen === 'compare') {
+    if (e.code === 'Escape') vcBack();
+  }
+});
+
+// ========== VOICE COMPARE SCREEN ==========
+// A listening tool: one shared <audio>, instant A/B. All clips preloaded.
+const VC_ACCENT_HEX = {
+  orange: '#ff6b35', pink: '#ff006e', blue: '#3a86ff',
+  lime: '#06ffa5', yellow: '#ffd60a', offwhite: '#fffdf8'
+};
+let vcSamples = [];          // enriched sample objects
+let vcLoaded = false;        // fetched once
+let vcAudioEls = {};         // id -> preloaded <audio>
+let vcPlayingId = null;      // currently-playing sample id (single at a time)
+let vcRafId = null;          // progress rAF handle
+let vcWinnerId = null;       // selected winner id
+let vcSlotA = null;          // sample id in slot A
+let vcSlotB = null;          // sample id in slot B
+let vcSeqToken = 0;          // cancels in-flight A/B sequences
+let vcLoopId = null;         // A/B loop interval token (tier 3)
+
+function vcAccentVar(accent) { return 'var(--' + (accent || 'offwhite') + ')'; }
+
+function vcBack() {
+  vcStopPlayback();
+  navigateToScreen('hub', 'back');
+}
+
+async function renderCompare() {
+  const body = document.getElementById('vcBody');
+  const bar = document.getElementById('vcCompareBar');
+
+  if (!vcLoaded) {
+    body.innerHTML =
+      '<div class="vc-loading">' +
+        '<div class="vc-loading-glyph"><i></i><i></i><i></i><i></i></div>' +
+        '<div class="vc-loading-title">VOICE COMPARE</div>' +
+        '<div class="vc-loading-bar"><div class="vc-loading-fill"></div></div>' +
+        '<div class="vc-loading-text">loading clips…</div>' +
+      '</div>';
+    bar.innerHTML = '';
+    try {
+      const resp = await fetch(API_BASE + '/api/voice-samples');
+      const data = await resp.json();
+      vcSamples = data.samples || [];
+      document.getElementById('vcBannerText').textContent = data.target || '';
+      vcLoaded = true;
+      // Preload all clips for instant A/B.
+      vcPreloadAll();
+    } catch (e) {
+      body.innerHTML = '<div class="vc-empty"><div class="vc-empty-title">Couldn’t load clips.</div></div>';
+      return;
+    }
+    // fall through to render
+  }
+
+  if (!vcSamples.length) {
+    document.getElementById('vcBannerText').textContent = '';
+    body.innerHTML =
+      '<div class="vc-empty">' +
+        '<div class="vc-empty-title">Nothing to compare yet.</div>' +
+        '<div class="vc-empty-sub">Make a voice set in the Lab, then come back and trust your ears.</div>' +
+        '<button class="vc-empty-back" onclick="vcBack()">‹ Back to Lab</button>' +
+        '<div class="vc-empty-dots">' +
+          '<i style="background:var(--blue)"></i><i style="background:var(--pink)"></i>' +
+          '<i style="background:var(--yellow)"></i><i style="background:var(--lime)"></i>' +
+        '</div>' +
+      '</div>';
+    bar.innerHTML = '';
+    document.getElementById('vcCountNum').textContent = '0';
+    return;
+  }
+
+  document.getElementById('vcCountNum').textContent = vcSamples.length;
+
+  let html = '<div class="vc-helper">Play one, play the next. Which one sounds like you?</div>';
+  for (let i = 0; i < vcSamples.length; i++) {
+    html += vcCardHtml(vcSamples[i], i);
+  }
+  body.innerHTML = html;
+  vcRenderCompareBar();
+  vcSyncCardStates();
+}
+
+function vcPreloadAll() {
+  vcAudioEls = {};
+  for (const s of vcSamples) {
+    if (!s.audioUrl) continue;
+    const a = new Audio();
+    a.preload = 'auto';
+    a.src = s.audioUrl;   // server returns a path-aware URL
+    a.dataset.vcId = s.id;
+    a.addEventListener('error', () => { vcMarkError(s.id); });
+    a.addEventListener('loadedmetadata', () => {
+      // populate the resting timecode once we know the clip length
+      if (String(vcPlayingId) === String(s.id)) return;
+      const tEl = document.getElementById('vcTime_' + vcSafe(s.id));
+      if (tEl && isFinite(a.duration)) tEl.textContent = '0:00 / ' + vcFmtTime(a.duration);
+    });
+    vcAudioEls[s.id] = a;
+  }
+}
+
+function vcMarkError(id) {
+  const card = document.getElementById('vcCard_' + vcSafe(id));
+  if (card) {
+    card.classList.add('errored');
+    const t = card.querySelector('.vc-time');
+    if (t) t.textContent = 'clip unavailable';
+  }
+}
+
+// stable DOM-id fragment from a sample id
+function vcSafe(id) { return String(id).replace(/[^\w-]/g, '_'); }
+
+function vcStrengthFilled(scale) {
+  if (scale === null || scale === undefined) return 0;
+  return Math.max(0, Math.min(10, Math.round(scale * 10)));
+}
+
+function vcStrengthCaption(s) {
+  if (s.kind === 'real') return 'recorded by you';
+  if (s.kind === 'zeroshot') return 'no training';
+  const sc = s.scale || 0;
+  if (sc <= 0.35) return 'clean · generic';
+  if (sc <= 0.55) return 'balanced · you-ish';
+  if (sc <= 0.75) return 'more you · some noise';
+  return 'rich · noisier';
+}
+
+function vcCardHtml(s, idx) {
+  const safe = vcSafe(s.id);
+  const accentVar = vcAccentVar(s.accent);
+  const isRef = s.kind === 'real';
+  const isZero = s.kind === 'zeroshot';
+
+  // label + scale/tag
+  let labelMain;
+  if (isRef) {
+    labelMain = '<span class="vc-label">Your real voice</span>' +
+                '<span class="vc-tag">ground truth</span>';
+  } else if (isZero) {
+    labelMain = '<span class="vc-label">Zero-shot · clone</span>' +
+                '<span class="vc-tag">1 ref clip</span>';
+  } else {
+    const scaleStr = (s.scale !== null && s.scale !== undefined) ? s.scale.toFixed(1) : '';
+    labelMain = '<span class="vc-label">LoRA · scale</span>' +
+                '<span class="vc-scale">' + scaleStr + '</span>';
+  }
+
+  // mini waveform bars
+  const wf = (s.waveform && s.waveform.length) ? s.waveform
+             : new Array(24).fill(0.25);
+  let bars = '';
+  for (let i = 0; i < wf.length; i++) {
+    const h = Math.max(2, Math.round(wf[i] * 22));
+    bars += '<i data-i="' + i + '" style="height:' + h + 'px"></i>';
+  }
+
+  // strength meter (10 segments)
+  const filled = vcStrengthFilled(s.scale);
+  let meter = '';
+  for (let i = 0; i < 10; i++) {
+    meter += '<i class="' + (i < filled ? 'filled' : '') + '"></i>';
+  }
+
+  // winner toggle (excluded for reference card)
+  let winner = '';
+  if (!isRef) {
+    winner =
+      '<button class="vc-winner" aria-label="Pick this one" onclick="vcToggleWinner(\'' + safe + '\',event)">' +
+        '<span class="star">' + vcStarSvg() + '</span>' +
+      '</button>';
+  }
+
+  // slot assign micro-control
+  const slotBtn =
+    '<button class="vc-slot-btn" id="vcSlotBtn_' + safe + '" onclick="vcCycleSlot(\'' + safe + '\',event)">A/B</button>';
+
+  const cls = 'vc-card' + (isRef ? ' is-ref' : '');
+  const ribbon = isRef ? '<div class="vc-ribbon">GROUND TRUTH</div>' : '';
+
+  return '' +
+    '<div class="' + cls + '" id="vcCard_' + safe + '" data-id="' + safe + '"' +
+        ' style="--vc-accent:' + accentVar + ';animation-delay:' + (idx * 40) + 'ms">' +
+      ribbon +
+      // (a) identity row
+      '<div class="vc-id-row">' +
+        '<div class="vc-id-chip"><span class="wf-glyph"><i></i><i></i><i></i></span></div>' +
+        '<div class="vc-id-main">' + labelMain + '<span class="vc-slot-tag" id="vcSlotTag_' + safe + '"></span></div>' +
+        slotBtn +
+        winner +
+      '</div>' +
+      // (b) playback row
+      '<div class="vc-play-row">' +
+        '<button class="vc-play-chip" onclick="vcTogglePlay(\'' + safe + '\',event)">' +
+          '<span class="play-g">' + vcPlaySvg() + '</span>' +
+          '<span class="pause-g">' + vcPauseSvg() + '</span>' +
+        '</button>' +
+        '<div class="vc-play-mid">' +
+          '<div class="vc-progress"><div class="vc-progress-fill" id="vcProg_' + safe + '"></div></div>' +
+          '<div class="vc-mini-wf" id="vcWf_' + safe + '">' + bars + '</div>' +
+        '</div>' +
+        '<div class="vc-time" id="vcTime_' + safe + '">0:00 / 0:00</div>' +
+      '</div>' +
+      // (c) meta row
+      '<div class="vc-meta-row">' +
+        '<div class="vc-strength">' + meter + '</div>' +
+        '<div class="vc-strength-caption">' + escapeHtml(vcStrengthCaption(s)) + '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function vcStarSvg() {
+  return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z"/></svg>';
+}
+function vcPlaySvg() { return '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>'; }
+function vcPauseSvg() { return '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="3" width="5" height="18" rx="1"/><rect x="14" y="3" width="5" height="18" rx="1"/></svg>'; }
+
+function vcFmtTime(t) {
+  if (!isFinite(t) || t < 0) t = 0;
+  const m = Math.floor(t / 60);
+  const s = Math.floor(t % 60);
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+// ---- single shared playback ----
+function vcStopPlayback() {
+  vcSeqToken++;          // cancel any A/B sequence
+  if (vcLoopId) { vcLoopId = null; }
+  if (vcRafId) { cancelAnimationFrame(vcRafId); vcRafId = null; }
+  for (const id in vcAudioEls) {
+    const a = vcAudioEls[id];
+    try { a.pause(); a.currentTime = 0; } catch (e) {}
+  }
+  const prev = vcPlayingId;
+  vcPlayingId = null;
+  if (prev) vcResetCardPlayback(prev);
+  vcSyncCardStates();
+}
+
+function vcResetCardPlayback(id) {
+  const safe = vcSafe(id);
+  const prog = document.getElementById('vcProg_' + safe);
+  if (prog) prog.style.width = '0%';
+  const wf = document.getElementById('vcWf_' + safe);
+  if (wf) wf.querySelectorAll('i').forEach(b => b.classList.remove('lit'));
+  const card = document.getElementById('vcCard_' + safe);
+  if (card) card.classList.remove('playing');
+  const s = vcSamples.find(x => vcSafe(x.id) === safe);
+  const tEl = document.getElementById('vcTime_' + safe);
+  if (tEl && s) {
+    const a = vcAudioEls[s.id];
+    const dur = (a && isFinite(a.duration)) ? a.duration : 0;
+    tEl.textContent = '0:00 / ' + vcFmtTime(dur);
+  }
+}
+
+function vcPlay(id) {
+  const a = vcAudioEls[id];
+  if (!a) return Promise.resolve();
+  // mutual exclusion: stop whatever else is playing
+  for (const k in vcAudioEls) {
+    if (k !== String(id)) { try { vcAudioEls[k].pause(); } catch (e) {} }
+  }
+  if (vcPlayingId && String(vcPlayingId) !== String(id)) vcResetCardPlayback(vcPlayingId);
+  vcPlayingId = id;
+  const safe = vcSafe(id);
+  const card = document.getElementById('vcCard_' + safe);
+  if (card) card.classList.add('playing');
+  a.currentTime = 0;
+  vcTickProgress();
+  return new Promise((resolve) => {
+    const done = () => {
+      a.removeEventListener('ended', done);
+      if (String(vcPlayingId) === String(id)) {
+        vcResetCardPlayback(id);
+        vcPlayingId = null;
+      }
+      resolve();
+    };
+    a.addEventListener('ended', done);
+    a.play().catch(() => { vcMarkError(id); done(); });
+  });
+}
+
+function vcTogglePlay(safe, event) {
+  if (event) event.stopPropagation();
+  const s = vcSamples.find(x => vcSafe(x.id) === safe);
+  if (!s) return;
+  if (String(vcPlayingId) === String(s.id)) {
+    vcStopPlayback();
+  } else {
+    vcStopPlayback();
+    vcPlay(s.id);
+  }
+}
+
+function vcTickProgress() {
+  if (vcRafId) cancelAnimationFrame(vcRafId);
+  const step = () => {
+    if (!vcPlayingId) { vcRafId = null; return; }
+    const a = vcAudioEls[vcPlayingId];
+    const safe = vcSafe(vcPlayingId);
+    if (a && isFinite(a.duration) && a.duration > 0) {
+      const pct = (a.currentTime / a.duration) * 100;
+      const prog = document.getElementById('vcProg_' + safe);
+      if (prog) prog.style.width = Math.min(100, pct) + '%';
+      const tEl = document.getElementById('vcTime_' + safe);
+      if (tEl) tEl.textContent = vcFmtTime(a.currentTime) + ' / ' + vcFmtTime(a.duration);
+      // light up mini-waveform bars behind the playhead
+      const wf = document.getElementById('vcWf_' + safe);
+      if (wf) {
+        const bars = wf.querySelectorAll('i');
+        const lit = Math.floor((pct / 100) * bars.length);
+        for (let i = 0; i < bars.length; i++) bars[i].classList.toggle('lit', i <= lit);
+      }
+    }
+    vcRafId = requestAnimationFrame(step);
+  };
+  vcRafId = requestAnimationFrame(step);
+}
+
+// ---- winner select (single) ----
+function vcToggleWinner(safe, event) {
+  if (event) event.stopPropagation();
+  const s = vcSamples.find(x => vcSafe(x.id) === safe);
+  if (!s) return;
+  if (String(vcWinnerId) === String(s.id)) {
+    vcWinnerId = null;
+  } else {
+    vcWinnerId = s.id;
+  }
+  vcSyncCardStates();
+  vcRenderCompareBar();
+  // stamp animation on the freshly-selected star
+  if (vcWinnerId) {
+    const star = document.querySelector('#vcCard_' + safe + ' .vc-winner .star');
+    if (star) { star.classList.remove('stamp'); void star.offsetWidth; star.classList.add('stamp'); }
+  }
+}
+
+// ---- slot assignment (cycle A -> B -> clear) ----
+function vcCycleSlot(safe, event) {
+  if (event) event.stopPropagation();
+  const s = vcSamples.find(x => vcSafe(x.id) === safe);
+  if (!s) return;
+  const id = s.id;
+  if (String(vcSlotA) === String(id)) {        // A -> B
+    vcSlotA = null; vcSlotB = id;
+  } else if (String(vcSlotB) === String(id)) {  // B -> clear
+    vcSlotB = null;
+  } else if (vcSlotA === null) {                // -> A
+    vcSlotA = id;
+  } else if (vcSlotB === null) {                // -> B
+    vcSlotB = id;
+  } else {                                      // both full: replace A
+    vcSlotA = id;
+  }
+  vcSyncCardStates();
+  vcRenderCompareBar();
+}
+
+function vcSampleById(id) { return vcSamples.find(x => String(x.id) === String(id)); }
+
+function vcShortName(s) {
+  if (!s) return '';
+  if (s.kind === 'real') return 'Real voice';
+  if (s.kind === 'zeroshot') return 'Zero-shot';
+  return 'LoRA ' + ((s.scale !== null && s.scale !== undefined) ? s.scale.toFixed(1) : '');
+}
+
+function vcSyncCardStates() {
+  for (const s of vcSamples) {
+    const safe = vcSafe(s.id);
+    const card = document.getElementById('vcCard_' + safe);
+    if (!card) continue;
+    card.classList.toggle('selected', String(vcWinnerId) === String(s.id));
+    card.classList.toggle('playing', String(vcPlayingId) === String(s.id));
+    const tag = document.getElementById('vcSlotTag_' + safe);
+    const slotBtn = document.getElementById('vcSlotBtn_' + safe);
+    let letter = '';
+    if (String(vcSlotA) === String(s.id)) letter = 'A';
+    else if (String(vcSlotB) === String(s.id)) letter = 'B';
+    if (tag) tag.textContent = letter ? letter : '';
+    if (slotBtn) {
+      slotBtn.classList.toggle('in-a', letter === 'A');
+      slotBtn.classList.toggle('in-b', letter === 'B');
+      slotBtn.textContent = letter ? letter : 'A/B';
+    }
+  }
+}
+
+function vcSlotHtml(letter, id) {
+  const s = vcSampleById(id);
+  if (!s) {
+    return '<div class="vc-slot empty"><span class="vc-slot-empty-hint">tap a card → ' + letter + '</span></div>';
+  }
+  const accentVar = vcAccentVar(s.accent);
+  return '' +
+    '<div class="vc-slot">' +
+      '<span class="vc-slot-tick" style="background:' + accentVar + '"></span>' +
+      '<div class="vc-slot-info">' +
+        '<span class="vc-slot-letter">' + letter + '</span>' +
+        '<span class="vc-slot-name">' + escapeHtml(vcShortName(s)) + '</span>' +
+      '</div>' +
+      '<button class="vc-slot-play" onclick="vcPlaySlot(\'' + letter + '\',event)">' + vcPlaySvg() + '</button>' +
+      '<button class="vc-slot-clear" onclick="vcClearSlot(\'' + letter + '\',event)">&#10005;</button>' +
+    '</div>';
+}
+
+function vcRenderCompareBar() {
+  const bar = document.getElementById('vcCompareBar');
+  if (!bar) return;
+  let html =
+    vcSlotHtml('A', vcSlotA) +
+    '<button class="vc-swap" id="vcSwapBtn" aria-label="Play A then B" onclick="vcSwapPlay(event)">&#8644;</button>' +
+    vcSlotHtml('B', vcSlotB);
+  if (vcWinnerId) {
+    const w = vcSampleById(vcWinnerId);
+    let label = 'WINNER';
+    if (w) {
+      if (w.kind === 'real') label = 'WINNER · real voice';
+      else if (w.kind === 'zeroshot') label = 'WINNER · zero-shot';
+      else label = 'WINNER · scale ' + ((w.scale !== null && w.scale !== undefined) ? w.scale.toFixed(1) : '');
+    }
+    html += '<div class="vc-winner-strip">' + label + '</div>';
+  }
+  bar.innerHTML = html;
+}
+
+function vcPlaySlot(letter, event) {
+  if (event) event.stopPropagation();
+  const id = letter === 'A' ? vcSlotA : vcSlotB;
+  if (id === null) return;
+  vcStopPlayback();
+  vcPlay(id);
+}
+
+function vcClearSlot(letter, event) {
+  if (event) event.stopPropagation();
+  if (letter === 'A') vcSlotA = null; else vcSlotB = null;
+  vcSyncCardStates();
+  vcRenderCompareBar();
+}
+
+// Center swap: play A then B back-to-back. Tap again while running to stop.
+async function vcSwapPlay(event) {
+  if (event) event.stopPropagation();
+  const btn = document.getElementById('vcSwapBtn');
+  if (vcPlayingId || vcLoopId) {     // already running -> stop
+    vcStopPlayback();
+    if (btn) btn.classList.remove('armed');
+    return;
+  }
+  if (vcSlotA === null && vcSlotB === null) return;
+  if (btn) btn.classList.add('armed');
+  const token = ++vcSeqToken;
+  const order = [vcSlotA, vcSlotB].filter(x => x !== null);
+  for (const id of order) {
+    if (token !== vcSeqToken) break;     // cancelled
+    await vcPlay(id);
+  }
+  if (token === vcSeqToken && btn) btn.classList.remove('armed');
+}
+</script>
+</body>
+</html>

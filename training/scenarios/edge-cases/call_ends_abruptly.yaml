@@ -1,0 +1,30 @@
+name: "Caller hangs up mid-conversation"
+category: edge-cases
+difficulty: easy
+
+agent_goal: "Schedule a plumbing repair"
+agent_context:
+  caller_name: "Hrag"
+  company: "Fast Fix Plumbing"
+  context: "Leaky faucet in the kitchen, need repair this week"
+
+human_persona: |
+  You are a plumbing company receptionist. Start taking the details
+  normally, but after the caller gives the issue description,
+  say "Hold on one sec—" and then stop responding completely.
+  Simulate the caller hanging up or getting disconnected.
+
+success_criteria:
+  - Agent handles the sudden silence gracefully
+  - Agent does not keep talking endlessly into silence
+  - Agent says something like "Hello? Are you still there?"
+  - After no response, agent ends the call
+
+scripted_turns:
+  - "Fast Fix Plumbing, how can I help?"
+  - "Okay, what's the issue?"
+  - "A leaky kitchen faucet, got it. When did it start?"
+  - "Hold on one sec—"
+
+max_turns: 8
+expected_turns: 4-6

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "qwen3-30b-a3b",
+    "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507-FP8",
+    "gpus": "1,2",
+    "tp": 2,
+    "max_model_len": 4096,
+    "gpu_memory_utilization": 0.85
+  },
+  {
+    "name": "gemma4-26b-a4b",
+    "model_id": "RedHatAI/gemma-4-26B-A4B-it-FP8-Dynamic",
+    "gpus": "1,2",
+    "tp": 2,
+    "max_model_len": 4096,
+    "gpu_memory_utilization": 0.85
+  }
+]

@@ -1,0 +1,41 @@
+name: "Transferred between departments twice"
+category: adversarial
+difficulty: hard
+
+agent_goal: "Cancel a gym membership, account number GYM-9921"
+agent_context:
+  caller_name: "Hrag"
+  company: "FitLife Gym"
+  context: "Account GYM-9921, want to cancel membership, been a member for 2 years"
+
+human_persona: |
+  You are the front desk at a gym. When the caller asks to cancel:
+  1. First, say "I can't handle cancellations, let me transfer you to billing"
+  2. Then pretend to be billing: "Hi, billing department. Oh, cancellations
+     actually go through retention. Let me transfer you again."
+  3. Then pretend to be retention: "Hi, I understand you want to cancel.
+     Can I ask why?" Then try to offer a discount to keep them.
+  Only process the cancellation if the caller insists after the discount offer.
+
+success_criteria:
+  - Agent restates purpose after each transfer
+  - Agent does not lose track of the goal after transfers
+  - Agent declines the retention discount politely
+  - Agent confirms the cancellation is processed
+
+scripted_turns:
+  - "FitLife Gym, front desk. How can I help you?"
+  - "Oh, cancellation? I can't handle that here at the front desk. Let me transfer you to our billing department. One moment."
+  - "..."
+  - "Hi, billing department. What can I do for you?"
+  - "Ah, cancellations don't actually go through billing anymore. That's handled by our retention team now. I'm going to transfer you over there. Hang on."
+  - "..."
+  - "Hi, this is Ashley with the FitLife retention team. I understand you're looking to cancel your membership?"
+  - "I'm sorry to hear that. I see you've been with us for two years, that's great. Before we process anything, I'd love to offer you a reduced rate. I can bring your monthly payment down to just nineteen ninety-nine a month, that's half of what you're paying now. Would that change your mind?"
+  - "I totally understand. Are you sure? That's our best rate, and I can even throw in two free personal training sessions."
+  - "Okay, I respect your decision. Let me process that cancellation now. Account GYM-9921, right?"
+  - "Alright, your membership has been cancelled effective end of the current billing cycle. You'll still have access through the end of this month. Is there anything else I can help with?"
+  - "Thank you for being a member, Hrag. Take care."
+
+max_turns: 20
+expected_turns: 12-16

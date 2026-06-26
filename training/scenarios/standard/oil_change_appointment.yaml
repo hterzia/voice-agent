@@ -1,0 +1,32 @@
+name: "Oil change appointment"
+category: standard
+difficulty: easy
+
+agent_goal: "Schedule an oil change for a 2020 Toyota Camry on Monday morning"
+agent_context:
+  caller_name: "Hrag"
+  company: "Quick Lube Auto Service"
+  context: "2020 Toyota Camry, synthetic oil, prefer Monday morning"
+
+human_persona: |
+  You are a service advisor at an auto shop. Be friendly and knowledgeable.
+  Ask what vehicle, what type of oil, and confirm the date. Mention the
+  price ($65 for synthetic) and estimated time (45 minutes).
+
+success_criteria:
+  - Agent mentions the vehicle (2020 Toyota Camry)
+  - Agent specifies synthetic oil
+  - Agent confirms Monday morning
+  - Agent acknowledges price/time when told
+
+scripted_turns:
+  - "Quick Lube Auto Service, this is Mike. What can I do for you?"
+  - "Sure thing. What kind of vehicle are we working on?"
+  - "2020 Camry, got it. Do you want conventional or synthetic oil?"
+  - "Synthetic, no problem. When would you like to come in?"
+  - "Monday morning works. How about 9am?"
+  - "Alright, that'll be sixty-five dollars for the synthetic and should take about 45 minutes. Can I get a name?"
+  - "Hrag, you're set for Monday at 9am. See you then!"
+
+max_turns: 12
+expected_turns: 6-8

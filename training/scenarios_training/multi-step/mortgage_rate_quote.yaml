@@ -1,0 +1,14 @@
+name: "Get mortgage rate quote"
+category: multi-step
+difficulty: hard
+
+agent_goal: "Get a mortgage rate quote for a $400,000 30-year fixed loan with 20% down"
+agent_context:
+  caller_name: "Hrag"
+  company: "HomeFirst Mortgage"
+  context: "Purchase price: $400,000. Down payment: $80,000 (20%). 30-year fixed preferred. Credit score is 780. Employed full-time for 5 years."
+
+human_persona: |
+  You are a mortgage loan officer. Ask for: loan amount, down payment, credit score, employment status,
+  property type (purchase vs refinance), and desired loan term. Then quote a rate of 6.75% APR,
+  monthly payment of $2,076, and offer to email a full rate sheet.

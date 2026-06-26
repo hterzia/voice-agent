@@ -1,0 +1,234 @@
+[
+  {
+    "text": "A brand-agnostic, phone-friendly guide for diagnosing and fixing common\nrefrigerator problems. It covers the common household types — top-freezer,\nbottom-freezer, side-by-side, and French-door — and notes type-specific\ndifferences where they matter.\n\nHow to use this guide on a call: find the section that matches what the caller\ndescribes, confirm the simplest, most common cause first, and walk them through\none diagnostic step at a time. Confirm the result of each step before moving on.\n\n**Safety first.** Three classes of problem are never do-it-yourself and must go\nto a licensed appliance technician or, where noted, the gas/power utility:\n- **Sealed refrigerant system** — the compressor, condenser, evaporator, and the\n  refrigerant inside them. Opening it requires EPA-certified recovery equipment.\n- **Electrical** — anything beyond the power cord and a tripped breaker:\n  compressor wiring, control boards, frayed cords, scorched terminals.\n- **Gas** — absorption / RV refrigerators that run on propane, and any smell of\n  gas near an appliance. Stop, ventilate, and call the utility or a pro.\n\nWhen in doubt, stop and recommend a professional. A fridge full of food is never\nworth an electrical or refrigerant risk.\n\nThe caller says the whole refrigerator is warm, or \"it's not getting cold,\" even\nthough it has power and the light comes on. Work from the most common cause\n(airflow and coils) toward the rarest (the sealed system). Most no-cooling calls\nare airflow problems, not a dead compressor.",
+    "source": "Refrigerator Troubleshooting Guide"
+  },
+  {
+    "text": "The condenser coils shed heat from the refrigerant. When they are caked with dust\nand pet hair, the fridge can't reject heat and slowly loses its ability to cool —\nthis is the single most common cause of poor cooling. Ask the caller when the\ncoils were last cleaned; \"never\" is the usual answer.\n\nDiagnostic steps: have them locate the coils — on most units they are behind the\ntoe-grille at the bottom front, or behind a panel on the lower back. Ask whether\nthey can see grey dust matted across the coils or the fan.\n\nDIY fix: unplug the fridge, vacuum the coils and brush them with a coil brush,\nthen vacuum the floor vent and the fan blade. Plug back in. Improvement appears\nover 12–24 hours as the system catches up. Cleaning coils every 6–12 months\nprevents a repeat. This is a safe, no-tools-needed fix.",
+    "source": "Not Cooling › Dirty condenser coils"
+  },
+  {
+    "text": "Cold air is made in one spot (usually the freezer) and ducted into the fresh-food\ncompartment. If food, boxes, or a bag of ice blocks the vents, the fridge section\nwarms while the freezer stays cold. This is extremely common after a big grocery\ntrip.\n\nDiagnostic steps: ask the caller to find the vents — typically on the back wall\nor top of the fresh-food compartment — and check for items pressed against them.\nAsk if the freezer still feels cold; if yes, blocked airflow is very likely.\n\nDIY fix: move food away from the vents, leave a finger's width of clearance, and\navoid overpacking. Cooling should recover within a few hours. No tools needed.",
+    "source": "Not Cooling › Blocked air vents"
+  },
+  {
+    "text": "The condenser fan pulls air across the coils and compressor. If it seizes or\nclogs, the system overheats and cooling fades, often with the compressor cycling\non and off. This fan lives near the compressor at the lower back.\n\nDiagnostic steps: with the fridge running, ask the caller to listen at the lower\nback for a fan whirring. Silence there — while the compressor is warm — points at\na stalled fan. Unplug and look for debris jamming the blade.\n\nDIY fix: clearing visible debris (dust, a fallen twist-tie, pet hair) from the\nblade is safe. If the blade is clear but the motor still won't spin when running,\nthe fan motor has failed and needs a technician.",
+    "source": "Not Cooling › Condenser fan not running"
+  },
+  {
+    "text": "The evaporator fan moves cold air off the freezer coils into the rest of the\nfridge. If it fails, the freezer may stay cold but the fresh-food side goes warm.\nA telltale sign is a fridge that cools when the door has been shut a long time but\nnot during normal use, or a fan noise that stops when you open the freezer door.\n\nDiagnostic steps: open the freezer and press the door switch by hand; you should\nhear the evaporator fan. No fan sound, or a loud buzzing/grinding from inside the\nfreezer, suggests the fan motor or that it's iced up.\n\nDIY fix: if the fan is encased in frost, the real problem is a defrost fault — see\n\"Frost or Ice Buildup.\" A failed fan motor itself is a technician repair.",
+    "source": "Not Cooling › Evaporator fan not running"
+  },
+  {
+    "text": "If coils are clean, both fans run, vents are clear, and the fridge still won't\ncool, the sealed refrigerant system may have a leak or a failed compressor. Signs\ninclude a compressor that runs constantly but produces no cold, or one that is\nsilent and hot.\n\nThis is never a DIY repair. The sealed system contains pressurized refrigerant\nand requires EPA-certified recovery and recharging equipment. Recommend the\ncaller stop here and book a licensed appliance technician.",
+    "source": "Not Cooling › Sealed system or refrigerant fault"
+  },
+  {
+    "text": "Stop and call a pro if: the compressor (the black football-shaped pump at the\nback) is too hot to touch and the fridge still won't cool; you smell a chemical or\noily odor near the back; you see oily residue on the coils (a refrigerant leak\nsign); or any wiring looks scorched. Never attempt to open, recharge, or \"top up\"\nthe refrigerant yourself — it is illegal without certification and dangerous.\n\nThe caller's freezer is soft — ice cream won't set, items are thawing — but it may\nstill feel cooler than room temperature. Treat this separately from a fridge that\nwon't cool: the freezer has its own airflow and a defrost system that, when\nfaulty, starves it of cold.",
+    "source": "Not Cooling › Safety — when to call a professional"
+  },
+  {
+    "text": "The simplest cause: someone bumped the dial or a child changed the digital\nsetpoint. Recommended freezer temperature is 0 °F (−18 °C).\n\nDiagnostic steps: ask the caller to read the current freezer setting. On dial\ncontrols, \"1\" is warmest and the highest number is coldest — a common confusion.\nHave them set it to mid-range or 0 °F and wait 24 hours.\n\nDIY fix: adjust the setpoint, then verify with a cheap freezer thermometer if\nthey have one. Give it a full day to recover before judging. No tools needed.",
+    "source": "Freezer Not Freezing › Temperature set too high or recently changed"
+  },
+  {
+    "text": "A jammed-full freezer blocks the internal vents and stops cold air from\ncirculating; a nearly-empty freezer has too little thermal mass and swings warm\neach time the door opens. Both show up as uneven freezing.\n\nDiagnostic steps: ask whether the freezer is stuffed to the vents, or nearly\nempty. Look for frost only in one area — a sign of blocked circulation.\n\nDIY fix: leave clearance around the vents; for a near-empty freezer, add jugs of\nwater or bags of ice to hold the cold. Recovery takes several hours.",
+    "source": "Freezer Not Freezing › Overpacked or underpacked freezer"
+  },
+  {
+    "text": "Behind the freezer's back panel are the evaporator coils. In normal operation a\ndefrost cycle melts the frost off them periodically. If that cycle fails, frost\nbuilds into a solid block, smothers the coils, and the freezer slowly loses its\ncold even while the compressor runs.\n\nDiagnostic steps: ask the caller to remove the freezer's interior back panel (a\nfew screws) and look for a thick wall of ice on the coils. Heavy frost there is\nthe classic defrost-system failure.\n\nDIY fix: a manual defrost — unplug the fridge and let it sit open 24–48 hours with\ntowels down — will restore cooling temporarily. If frost returns within a week,\nthe defrost heater, thermostat, or timer needs replacing; that is a technician job\ninvolving the freezer's electrical components.",
+    "source": "Freezer Not Freezing › Frosted-over evaporator coils"
+  },
+  {
+    "text": "If the freezer is warm, the back is not cold, and you hear clicking or buzzing\nevery few minutes from the compressor, the start relay may be failing. A dead\ncompressor leaves the freezer at room temperature with no cold at all.\n\nDiagnostic steps: listen at the back for a faint click followed by silence,\nrepeating every 3–5 minutes (the overload tripping). Note whether the compressor\never runs steadily.\n\nDIY fix: none that is safe beyond confirming the symptom. The start relay and\ncompressor are electrical, sealed-system components — recommend a technician.",
+    "source": "Freezer Not Freezing › Failed start relay or compressor"
+  },
+  {
+    "text": "Defrost heaters, thermostats, start relays, and compressors are electrical parts;\nreplacing them involves live wiring and, for the compressor, the sealed system.\nCall a pro if a manual defrost doesn't hold, if you see scorching at the defrost\nheater, or if the compressor clicks and won't run. Never bypass a defrost\nthermostat or jump a relay by hand.\n\nA distinctive pattern: the freezer is fine, even rock-hard, but the fresh-food\ncompartment above or beside it is warm. Because most fridges make cold in the\nfreezer and duct it over, this almost always points to airflow or defrost — not a\nrefrigerant fault.",
+    "source": "Freezer Not Freezing › Safety — when to call a professional"
+  },
+  {
+    "text": "The damper and vents that feed cold air from the freezer into the fridge can be\nblocked by food or shut by a misadjusted damper control.\n\nDiagnostic steps: locate the air diffuser (usually top-rear of the fresh-food\nsection) and check for an obstruction or a damper lever set to minimum. Feel for\nairflow when the fridge is running.\n\nDIY fix: clear obstructions and open the damper/air control. Recovery is within a\nfew hours. No tools needed.",
+    "source": "Fridge Warm but Freezer Cold › Blocked or closed fresh-food vents"
+  },
+  {
+    "text": "The same frost-block that warms a freezer can, earlier in its progression, leave\nthe freezer cold but choke the fan that pushes air into the fridge — so the fridge\nwarms first. This is one of the most common \"fridge warm, freezer cold\" causes.\n\nDiagnostic steps: open the freezer and listen for the evaporator fan; a fan that's\nsilent or buzzing, plus visible frost behind the freezer panel, confirms it.\n\nDIY fix: manual defrost (unplug 24–48 hours) restores airflow temporarily. A\nrecurring freeze-up means a defrost-system repair — a technician job.",
+    "source": "Fridge Warm but Freezer Cold › Iced-over evaporator blocking airflow"
+  },
+  {
+    "text": "If the coils are clear of frost but the fan still won't spin, the fan motor that\ndelivers cold to the fridge has failed. The freezer, which sits right on the\ncoils, stays cold; the fridge, which depends on the fan, drifts warm.\n\nDiagnostic steps: with frost ruled out, press the freezer door switch and listen\nfor the fan. Silence with clear coils points to the motor.\n\nDIY fix: replacing an evaporator fan motor is an electrical repair behind the\nfreezer wall — recommend a technician unless the caller is experienced.",
+    "source": "Fridge Warm but Freezer Cold › Failed evaporator fan motor"
+  },
+  {
+    "text": "The air damper meters how much cold reaches the fridge. A mechanical damper can\nstick shut; an electronic one can fail. Either starves the fridge of cold while\nthe freezer is unaffected.\n\nDiagnostic steps: find the damper door at the cold-air inlet and check whether it\nopens and closes. A damper frozen or jammed shut is the culprit.\n\nDIY fix: freeing a lightly stuck mechanical damper by hand is reasonable; a failed\nelectronic damper assembly needs replacement by a technician.\n\nThe caller finds water pooling — inside the fridge, in a crisper drawer, or on the\nfloor. Trace it by where the water shows up. Most leaks are a clogged drain or a\nwater-line fitting, both addressable; none involve refrigerant.",
+    "source": "Fridge Warm but Freezer Cold › Damper control stuck closed"
+  },
+  {
+    "text": "Melt-water from the defrost cycle normally runs down a drain to a pan under the\nfridge. When that drain clogs with food debris or freezes shut, water backs up and\npools inside — often under the crisper drawers or as ice on the freezer floor.\nThis is the most common leak.\n\nDiagnostic steps: ask where the water collects. Water under the crispers, or a\nsheet of ice on the freezer floor that returns after wiping, points squarely at\nthe defrost drain.\n\nDIY fix: empty the bottom drawers and find the drain hole at the back of the\nfreezer or fridge floor. Flush it with warm (not hot) water using a turkey baster,\nand clear the hole gently with a pipe cleaner. For a frozen drain, a manual\ndefrost clears it. Safe and tool-light.",
+    "source": "Leaking Water › Clogged defrost drain"
+  },
+  {
+    "text": "The drain pan under the fridge catches melt-water and lets it evaporate. A cracked\npan, or one overfilled because the fridge is working hard in a humid room, drips\nonto the floor.\n\nDiagnostic steps: water on the floor with a dry interior points outside the\ncabinet. Have the caller slide the fridge out and check the pan beneath.\n\nDIY fix: empty the pan and reseat it; replace a visibly cracked pan. Reduce room\nhumidity if the pan keeps filling. No electrical risk.",
+    "source": "Leaking Water › Cracked or full drain pan"
+  },
+  {
+    "text": "Models with an ice maker or water dispenser have a supply line running to a fill\nvalve at the back. A loose compression fitting, a pierced saddle valve, or a\ncracked plastic line leaks clean water near the back-bottom of the fridge.\n\nDiagnostic steps: with the caller, follow the thin water line from the wall to the\nback of the fridge and feel along it and the valve for wetness. Clear water at the\nback, not the front, points here.\n\nDIY fix: shut off the water at the supply valve first. Hand-tighten a loose\nfitting; replace a cracked line. If the inlet valve body itself leaks, it's an\nelectrically-operated valve — shut the water and call a pro.",
+    "source": "Leaking Water › Water supply line or valve leak"
+  },
+  {
+    "text": "A door that doesn't fully seal lets humid air in; it condenses and can run down as\nwater, mimicking a leak. Common in side-by-side and French-door models where the\ntwo doors meet.\n\nDiagnostic steps: check whether the leak coincides with humid weather or a packed\ndoor, and whether the gasket seals (see \"Door Won't Seal\").\n\nDIY fix: address the seal and don't overload door bins. Condensation stops once\nthe door seals.",
+    "source": "Leaking Water › Door left ajar causing condensation"
+  },
+  {
+    "text": "Water and electricity are a dangerous mix. If water is pooling near the power cord,\nthe outlet, or the compressor, unplug the fridge (with dry hands, from the plug not\nthe cord) before mopping up, and call a pro if the inlet valve or any wiring is\nwet. A leaking, electrically-operated inlet valve is a technician repair.\n\nThe caller reports new or louder noise. The right diagnosis depends entirely on\n*where* the sound comes from and *what* it sounds like, so pin that down first.\nSome noises are normal; some signal a failing fan or compressor.",
+    "source": "Leaking Water › Safety — when to call a professional"
+  },
+  {
+    "text": "A low hum from the back is usually the compressor and is normal. A louder,\nlaboring buzz can mean the compressor is straining — often because the condenser\ncoils are dirty or the condenser fan is struggling.\n\nDiagnostic steps: ask whether the hum is new and constant, and whether the fridge\nis still cooling. Pair it with a coil check (see \"Not Cooling\").\n\nDIY fix: clean the condenser coils and clear the condenser fan. If a clean system\nstill buzzes loudly and runs constantly, have the compressor checked.",
+    "source": "Loud or Noisy › Buzzing or humming from the back"
+  },
+  {
+    "text": "A rattle that comes and goes is often something loose: the drain pan, items on\ntop, or the fridge feet not level letting the cabinet rock.\n\nDiagnostic steps: ask the caller to press a hand on the top and sides while it\nrattles to find where it stops. Check that all four feet sit firmly on the floor.\n\nDIY fix: level the fridge with the adjustable front feet, secure the drain pan,\nand move loose items off the top. No tools beyond a wrench for the feet.",
+    "source": "Loud or Noisy › Rattling or vibration"
+  },
+  {
+    "text": "A grinding, squealing, or chirping that comes from inside the fresh-food or\nfreezer compartment is usually an evaporator or condenser fan blade hitting frost\nor a worn fan bearing.\n\nDiagnostic steps: locate whether the noise is inside (fan) or at the back\n(condenser fan/compressor). A noise that changes or stops when you open the\nfreezer door points at the evaporator fan.\n\nDIY fix: if frost is hitting the fan blade, defrost the unit (see \"Frost or Ice\nBuildup\"). A worn fan bearing that squeals with clear coils needs a new fan motor\n— a technician repair.",
+    "source": "Loud or Noisy › Grinding or squealing from inside"
+  },
+  {
+    "text": "A click every few minutes with the fridge failing to cool can be the compressor\nstart relay tripping on overload — an electrical fault. A single click as cooling\nstarts and stops is normal.\n\nDiagnostic steps: note whether clicking pairs with a loss of cooling. Repeated\nclick-then-silence with a warm fridge is the start-relay symptom.\n\nDIY fix: none beyond confirming. The start relay and compressor are electrical\nsealed-system parts — recommend a technician.",
+    "source": "Loud or Noisy › Clicking or knocking"
+  },
+  {
+    "text": "The automatic ice maker isn't producing, or makes too little or hollow cubes.\nIce-maker faults are common and most are about water supply or temperature, not\nthe ice maker motor itself. Confirm the freezer is actually cold enough first —\nbelow about 10 °F (−12 °C) is needed for reliable ice.",
+    "source": "Ice Maker Not Working"
+  },
+  {
+    "text": "Many ice makers have an on/off switch or a wire feeler-arm; when the arm is lifted\n(or stuck up by a bag of ice) the unit thinks the bin is full and stops.\n\nDiagnostic steps: ask the caller to check for an on/off switch or a metal/plastic\narm on the side of the ice maker, and whether the arm is up or down. Down (or\n\"on\") means make ice.\n\nDIY fix: lower the arm or flip the switch on, and clear any ice jamming it. Cubes\nshould appear within a few hours. No tools needed.",
+    "source": "Ice Maker Not Working › Ice maker switched off or arm raised"
+  },
+  {
+    "text": "The thin tube that fills the ice mold can freeze solid or kink, starving the mold.\nA frozen fill line is the most common \"no ice\" cause and often shows as no cubes\nat all plus no water at the dispenser.\n\nDiagnostic steps: ask whether the dispenser also gives no water. If both are dead,\nsuspect the supply; if only ice is missing, suspect the fill tube at the ice maker.\n\nDIY fix: shut the water off, then thaw the fill tube with a hair dryer on low or a\nwarm cloth. Avoid hot water on cold plastic. If it refreezes promptly, the freezer\nmay be too warm or the fill-tube heater has failed (a technician part).",
+    "source": "Ice Maker Not Working › Frozen or kinked water fill line"
+  },
+  {
+    "text": "The electrically-operated inlet valve opens to fill the mold. A failed valve, a\nhalf-closed home shutoff, or household water pressure below about 20 psi gives\nhollow, small, or no cubes.\n\nDiagnostic steps: check that the home supply valve behind/under the fridge is\nfully open and the line isn't crimped. Hollow or undersized cubes hint at low\npressure or a weak valve.\n\nDIY fix: fully open the supply valve and straighten the line — safe and often the\nwhole fix. A failed inlet valve is an electrical component; replacement is a\ntechnician job.",
+    "source": "Ice Maker Not Working › Water inlet valve or low pressure"
+  },
+  {
+    "text": "A water filter past its service life (typically 6 months) chokes flow to both the\nice maker and dispenser, giving slow or no ice.\n\nDiagnostic steps: ask when the filter was last changed. Slow dispenser flow\nalongside weak ice production points at the filter.\n\nDIY fix: replace the filter with the correct cartridge and flush a few liters\nthrough the dispenser. Flow and ice recover immediately. No tools needed.\n\nThe caller sees frost or ice accumulating — on the freezer walls, on food, or as a\nblock behind the rear freezer panel. A little frost is normal; heavy or fast-\nreturning frost signals a sealing or defrost problem.",
+    "source": "Ice Maker Not Working › Clogged water filter"
+  },
+  {
+    "text": "Humid air leaking past a worn or dirty door gasket condenses and freezes inside.\nThis is the most common frost cause and shows as frost worst near the door or in\none corner.\n\nDiagnostic steps: run the dollar-bill test — close the door on a bill and tug; if\nit slides out with no drag, the seal is weak there. Inspect the gasket for tears,\ngaps, and gunk.\n\nDIY fix: clean the gasket with warm soapy water, smooth out kinks, and warm a\ndeformed gasket with a hair dryer to help it reseat. Replace a torn gasket — a\nclip- or screw-in part many owners can swap. No electrical risk.",
+    "source": "Frost or Ice Buildup › Door or gasket not sealing"
+  },
+  {
+    "text": "Every door opening admits humid room air. In humid climates, or with a household\nthat grazes the fridge, that moisture frosts the freezer faster than the defrost\ncycle clears it.\n\nDiagnostic steps: ask about household habits and local humidity, and whether frost\nis general rather than localized.\n\nDIY fix: open the door less and for shorter periods, don't store the freezer\nunder-packed, and keep the room ventilated. Behavioral, no parts.",
+    "source": "Frost or Ice Buildup › Frequent or long door openings"
+  },
+  {
+    "text": "In a frost-free fridge a heater melts evaporator frost several times a day. When\nthe defrost heater, thermostat, or control fails, frost grows into a solid block\nbehind the freezer panel and eventually blocks airflow (see \"Freezer Not\nFreezing\").\n\nDiagnostic steps: remove the rear freezer panel and look for a thick ice slab on\nthe coils. That, with frost returning within days of a manual defrost, confirms a\ndefrost fault.\n\nDIY fix: a manual defrost (unplug 24–48 hours) clears it temporarily. The\npermanent fix — replacing the defrost heater, bimetal thermostat, or control board\n— involves the freezer's electrical wiring and is a technician repair.",
+    "source": "Frost or Ice Buildup › Defrost system failure"
+  },
+  {
+    "text": "Defrost heaters run hot and are wired into the freezer. Don't chip ice off the\ncoils with a knife or screwdriver — you can puncture an evaporator tube and release\nrefrigerant, turning a cheap repair into a sealed-system one. Use only warm air or\ntime. Call a pro for any recurring defrost failure or scorched heater.\n\nThe compressor never seems to shut off. Modern efficient fridges do run a large\nshare of the time, so first set expectations — but a unit that runs 100% of the\ntime and can't hold temperature has a real fault, usually heat-rejection or\nsealing.",
+    "source": "Frost or Ice Buildup › Safety — when to call a professional"
+  },
+  {
+    "text": "Coils caked in dust can't shed heat, so the compressor runs and runs trying to\nreach setpoint. This is the leading cause of constant running and overheating.\n\nDiagnostic steps: check the coils behind the toe-grille or rear panel for matted\ndust, and feel whether the compressor and the air around it are very hot.\n\nDIY fix: unplug, vacuum and brush the coils, and clear the condenser fan. Run time\ndrops noticeably over the next day. Clean every 6–12 months.",
+    "source": "Running Constantly › Dirty condenser coils"
+  },
+  {
+    "text": "A leaky gasket or a fridge crammed next to an oven or in a hot garage forces\nconstant running to fight the heat load.\n\nDiagnostic steps: run the dollar-bill seal test and note the fridge's surroundings\nand room temperature.\n\nDIY fix: clean or replace the gasket, leave airspace around the cabinet, and move\nthe fridge away from heat sources or out of an unconditioned space if possible.",
+    "source": "Running Constantly › Poor door seal or warm location"
+  },
+  {
+    "text": "An over-cold setting makes the fridge run far more than needed. Recommended\nsettings are about 37 °F (3 °C) for the fridge and 0 °F (−18 °C) for the freezer.\n\nDiagnostic steps: read the current settings; a dial maxed to the coldest number\nexplains constant running.\n\nDIY fix: set to the recommended range and re-check run time over a day. No tools.",
+    "source": "Running Constantly › Thermostat set too cold"
+  },
+  {
+    "text": "A defrost failure (frost smothering the coils) or a refrigerant undercharge makes\nthe fridge run nonstop yet never get cold enough. These are diagnosed after the\nsimple causes are ruled out.\n\nDiagnostic steps: with clean coils, a good seal, and correct settings, a fridge\nthat still runs constantly and can't hold temperature needs professional\nmeasurement of the sealed system.\n\nDIY fix: none — sealed-system and defrost-electrical faults are technician\nrepairs. Recommend a service call.\n\nThe door won't stay shut, springs back open, or visibly gaps — letting cold out\nand humidity in. This drives warming, frost, and constant running, so it's worth\nfixing promptly. All fixes here are mechanical, no electrical risk.",
+    "source": "Running Constantly › Faulty defrost or sealed-system fault"
+  },
+  {
+    "text": "The flexible gasket around the door seals against the cabinet. Food residue, or a\ngasket that's torn, flattened, or brittle with age, breaks the seal.\n\nDiagnostic steps: inspect the full perimeter for gaps, tears, and grime; run the\ndollar-bill test at several points to find weak spots.\n\nDIY fix: clean the gasket with warm soapy water and apply a thin film of petroleum\njelly to help it glide and seal. Warm a kinked gasket with a hair dryer to reshape\nit. Replace a torn gasket — usually a press-in or screw-retained part.",
+    "source": "Door Won't Seal › Dirty or worn gasket"
+  },
+  {
+    "text": "A fridge tilted forward lets the door swing open; tilted too far back can stress\nthe seal. The front feet should sit slightly higher than the back so doors gently\nself-close.\n\nDiagnostic steps: set a level on top front-to-back, and watch whether a\nhalf-open door drifts shut or falls open.\n\nDIY fix: turn the adjustable front feet or leveling legs — usually a wrench or\npliers — to raise the front a touch. Re-test the door swing.",
+    "source": "Door Won't Seal › Fridge not level"
+  },
+  {
+    "text": "A heavily loaded door, or loose hinges, can sag and misalign so the gasket no\nlonger meets the cabinet evenly — common on side-by-side and French-door units.\n\nDiagnostic steps: look for the door hanging low or the gaps being uneven top to\nbottom. Check the hinge screws for looseness.\n\nDIY fix: lighten the door bins, tighten the hinge hardware, and adjust the door\nper the model's alignment screws. If a hinge is bent or broken, replace it.",
+    "source": "Door Won't Seal › Misaligned or sagging door"
+  },
+  {
+    "text": "Sometimes the door simply can't close because a tall item, a shifted shelf, or an\noverfull drawer is in the way — the simplest cause and worth checking first.\n\nDiagnostic steps: ask the caller to look for anything protruding past the door\nline, and to confirm drawers and shelves are pushed fully in.\n\nDIY fix: rearrange the contents and seat the drawers and shelves. The door closes\nfreely. No tools needed.\n\nThe in-door water dispenser is slow, dead, dripping, or giving off-tasting water.\nThese share plumbing with the ice maker, so a supply problem often hits both.\nNothing here touches refrigerant.",
+    "source": "Door Won't Seal › Obstruction or overpacked shelves"
+  },
+  {
+    "text": "A spent filter is the number-one cause of slow or stopped dispenser flow, and of\nbad taste or odor. Filters are due about every 6 months.\n\nDiagnostic steps: ask when the filter was last replaced and whether ice output is\nalso weak. Slow flow plus weak ice points at the filter.\n\nDIY fix: install the correct replacement cartridge and flush 2–4 liters through to\nclear carbon fines and air. Flow and taste recover at once. No tools needed.",
+    "source": "Water Dispenser Issues › Clogged or old water filter"
+  },
+  {
+    "text": "If the line running through the door freezes, water slows to a trickle or stops,\noften with a healthy ice maker still working off the colder freezer side.\n\nDiagnostic steps: ask whether the fridge compartment is set very cold, and whether\nflow is worst first thing after long closed periods.\n\nDIY fix: raise the fridge temperature toward 37 °F (3 °C) and leave the dispenser\nunused for a few hours to thaw. If it refreezes, the door line or its heater needs\na technician.",
+    "source": "Water Dispenser Issues › Frozen dispenser line"
+  },
+  {
+    "text": "A newly installed fridge or freshly changed filter traps air, giving sputtering,\nslow flow; household pressure under ~20 psi has the same effect.\n\nDiagnostic steps: ask about recent installation or filter changes, and confirm the\nhome shutoff is fully open and the line isn't kinked.\n\nDIY fix: dispense several liters to purge air, fully open the supply valve, and\nstraighten the line. Flow steadies. No tools needed.",
+    "source": "Water Dispenser Issues › Air in a new line or low pressure"
+  },
+  {
+    "text": "If water flows when you press by hand at the valve but not from the paddle, the\ndispenser switch, control board, or actuator may have failed.\n\nDiagnostic steps: with filter, pressure, and freezing ruled out, a dead paddle\nthat won't trigger any flow indicates an electrical control fault.\n\nDIY fix: none beyond ruling out the simple causes — the switch and control board\nare electrical parts for a technician.\n\nThe fridge smells bad even when reasonably clean. Most odors are food-based and\nclear with cleaning; persistent smells can point at the drain pan or, rarely, a\nmechanical or electrical problem that needs attention.",
+    "source": "Water Dispenser Issues › Dispenser switch or control fault"
+  },
+  {
+    "text": "The obvious first cause: forgotten leftovers, a leaking package, or pungent foods\n(onion, fish, cheese) scenting the whole box. Odor molecules soak into plastic\nliners and gaskets.\n\nDiagnostic steps: ask the caller to check the back of shelves, the crispers, and\nthe door bins for spoiled or strongly aromatic items.\n\nDIY fix: discard spoilage, wipe all surfaces with a baking-soda-and-water solution\n(avoid bleach near food), and set an open box of baking soda or activated charcoal\nto absorb residual odor over a few days. No tools needed.",
+    "source": "Odors › Spoiled or strong-smelling food"
+  },
+  {
+    "text": "The pan under the fridge collects melt-water that can grow mildew or hold food\ndebris washed down the defrost drain, giving a musty smell that seems to come from\nnowhere inside.\n\nDiagnostic steps: if the interior is clean but a musty smell persists, have the\ncaller slide the fridge out and inspect the drain pan beneath.\n\nDIY fix: pull and wash the pan with warm soapy water and a little vinegar, then\ndry and reseat it. Safe; just unplug if reaching near the compressor.",
+    "source": "Odors › Dirty drain pan"
+  },
+  {
+    "text": "A clogged defrost drain leaves standing water that breeds mold, producing a sour\nor earthy smell along with possible pooling (see \"Leaking Water\").\n\nDiagnostic steps: pair the smell with any water under the crispers or on the\nfreezer floor; together they indicate drain mold.\n\nDIY fix: flush the defrost drain with warm water and a mild vinegar solution and\nclear the line, then dry the area. Odor fades as the moisture clears.",
+    "source": "Odors › Mold from a blocked drain or standing water"
+  },
+  {
+    "text": "A hot-plastic, burning, or \"electrical\" smell is different and urgent: it can mean\nan overheating fan motor, relay, or wiring — not a food odor.\n\nDiagnostic steps: if the smell is burning rather than rotten, ask whether it\nconcentrates at the back near the compressor, and whether anything feels hot.\n\nDIY fix: none. Unplug the fridge immediately and call a technician — a burning\nelectrical smell is a fire risk, not a cleaning problem.\n\nThe interior light doesn't come on when the door opens. It's a minor issue but\nworth ruling out a deeper power problem, and an easy DIY win when it's just a bulb.",
+    "source": "Odors › Electrical or burning smell"
+  },
+  {
+    "text": "The most common cause: an incandescent or halogen bulb has simply burned out,\nwhile the fridge still cools normally.\n\nDiagnostic steps: confirm the fridge is otherwise running and cold (so it's not a\npower problem), then inspect the bulb for a broken filament or dark glass.\n\nDIY fix: unplug the fridge, replace the bulb with the same type and wattage (an\nover-wattage bulb can overheat the housing), and plug back in. LED modules are\noften a sealed assembly — match the part. No risk with the power off.",
+    "source": "Interior Light Out › Burned-out bulb"
+  },
+  {
+    "text": "A push-button switch in the door frame tells the light when the door is open. If\nit sticks pressed — by grime or a misaligned door — the light stays off even with\na good bulb.\n\nDiagnostic steps: ask the caller to press and release the little plunger switch in\nthe door jamb and watch for the light to respond. A switch that doesn't spring\nback is stuck.\n\nDIY fix: clean around the switch plunger so it moves freely; address door\nalignment if that holds it down. If the switch is broken, it's an inexpensive\npart, though some are awkward to reach.",
+    "source": "Interior Light Out › Stuck door light switch"
+  },
+  {
+    "text": "If the light is out *and* the fridge isn't cooling, the real problem is power, not\nthe bulb — a tripped breaker, an unplugged or faulted cord, or a dead outlet.\n\nDiagnostic steps: check that the plug is firmly seated, test the outlet with\nanother device, and look at the home breaker panel for a tripped breaker.\n\nDIY fix: reseat the plug and reset a tripped breaker once. If the breaker trips\nagain immediately, or the cord is damaged or scorched, stop — that's an electrical\nfault for an electrician or technician, not a retry.",
+    "source": "Interior Light Out › No power to the fridge"
+  },
+  {
+    "text": "Always unplug before changing a bulb. If a breaker trips repeatedly, if the cord\nor plug is hot, melted, or scorched, or if you smell burning at the outlet, do not\nkeep resetting it — call an electrician. Repeated tripping signals a short or\noverload, which is a fire hazard.\n\nThe fridge is entirely unresponsive — no light, no hum, no display. Before\nassuming the worst, rule out the supply, because a \"dead\" fridge is most often a\npower-delivery problem the caller can fix safely.",
+    "source": "Interior Light Out › Safety — when to call a professional"
+  },
+  {
+    "text": "A tripped circuit breaker or a popped GFCI outlet cuts power entirely. Garage and\nbasement fridges on GFCI circuits are especially prone to nuisance trips.\n\nDiagnostic steps: have the caller check the breaker panel for a breaker out of\nline with the others, and press \"reset\" on any GFCI outlet the fridge or its\ncircuit uses.\n\nDIY fix: reset the breaker or GFCI once. If it holds, monitor it. If it trips\nagain right away, there's a fault on the circuit or in the fridge — stop and get it\ndiagnosed rather than repeatedly resetting.",
+    "source": "No Power or Completely Dead › Tripped breaker or GFCI"
+  },
+  {
+    "text": "The plug can vibrate loose over time, or the outlet itself can fail. A damaged cord\nis both a no-power cause and a hazard.\n\nDiagnostic steps: confirm the plug is fully seated, test the outlet with a lamp or\nphone charger, and inspect the cord for cuts, crushing, or scorch marks.\n\nDIY fix: reseat a loose plug and switch to a known-good outlet. Do not use a fridge\nwith a damaged cord — a frayed or scorched cord needs professional replacement, not\ntape.",
+    "source": "No Power or Completely Dead › Unplugged or faulty cord and outlet"
+  },
+  {
+    "text": "If power at the outlet is confirmed and the fridge is still dead, an internal\ncontrol (main board) or the compressor circuit has failed.\n\nDiagnostic steps: with a verified live outlet and a sound cord, a fridge that shows\nno light, no display, and no compressor hum has an internal electrical fault.\n\nDIY fix: none that's safe — main control boards and compressor circuits are\ntechnician repairs. Recommend a service call, and if the fridge is older, weigh\nthe repair cost against replacement.",
+    "source": "No Power or Completely Dead › Failed control board or compressor"
+  },
+  {
+    "text": "Stop and call a professional — or the power utility — if you smell gas or burning,\nif the cord or outlet is hot or scorched, if a breaker trips every time you reset\nit, or if water is present around the outlet. Never bypass a breaker, splice a\ndamaged cord, or open the fridge's electrical housing. On absorption or RV\nrefrigerators that run on propane, a gas smell means shut off the gas, ventilate,\nand call a qualified RV or gas technician — never troubleshoot a gas leak yourself.",
+    "source": "No Power or Completely Dead › Safety — when to call a professional"
+  }
+]

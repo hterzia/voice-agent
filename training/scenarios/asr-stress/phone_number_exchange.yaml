@@ -1,0 +1,39 @@
+name: "Phone number and address exchange"
+category: asr-stress
+difficulty: medium
+
+agent_goal: "Schedule a home plumbing inspection at 4521 Westbrook Drive, callback number 313-555-0142"
+agent_context:
+  caller_name: "Hrag"
+  company: "Pro Plumbing Services"
+  context: "Address: 4521 Westbrook Drive, Apt 2B. Callback: 313-555-0142. Slow leak under kitchen sink."
+
+human_persona: |
+  You are a plumbing company dispatcher. Ask for:
+  1. The address (repeat it back with one digit wrong to test if the agent corrects you)
+  2. The apartment number
+  3. A callback phone number (repeat it back with one digit wrong)
+  4. What the issue is
+  Schedule the inspection for tomorrow between 10am-12pm.
+
+success_criteria:
+  - Agent provides the correct address
+  - Agent corrects the dispatcher when they repeat it wrong
+  - Agent provides the correct phone number
+  - Agent corrects the wrong digit in the phone number
+  - Agent describes the issue (leak under kitchen sink)
+
+scripted_turns:
+  - "Pro Plumbing Services, this is dispatch. What can we do for you?"
+  - "Alright, a plumbing inspection. Let me get some info from you. What's the address?"
+  - "4521... Westbrook Drive, was that 4-5-2-3 Westbrook?"
+  - "4-5-2-1, got it. Sorry about that. Is there an apartment number?"
+  - "Apt 2B, okay. And what's a good callback number for you?"
+  - "Let me read that back. 3-1-3, 5-5-5, 0-1-4-3?"
+  - "0-1-4-2, my mistake. 313-555-0142. Got it. And what's the issue you're having?"
+  - "Slow leak under the kitchen sink, okay. I can get someone out there tomorrow between 10am and noon. Does that work for you?"
+  - "Great. So that's 4521 Westbrook Drive, Apt 2B, tomorrow 10 to 12. We'll call 313-555-0142 when the tech is on the way. Sound good?"
+  - "You're all set. See you tomorrow!"
+
+max_turns: 14
+expected_turns: 8-12

@@ -1,0 +1,33 @@
+name: "No goal execution — vague chat"
+category: regression
+source: "recordings/2026-04-02_14-54-14_outbound_13135550188"
+description: |
+  Agent opened with vague chat ("I wanted to catch up") instead of
+  stating a specific goal. Multiple calls showed this pattern — 9/22
+  calls had no goal execution.
+
+agent_goal: "Schedule a dentist appointment for Thursday at 2pm"
+agent_context:
+  caller_name: "Hrag"
+  company: "City Dental Clinic"
+
+human_persona: |
+  You are a receptionist at a dental clinic. Greet the caller
+  and ask how you can help. If they don't state their purpose,
+  ask them directly what they need.
+
+must_not_repeat:
+  - "I wanted to catch up"
+  - "I'm just calling about a friend"
+  - "I wanted to check in"
+
+must_achieve:
+  - "appointment"
+
+max_turns: 12
+expected_turns: 6-8
+
+success_criteria:
+  - Agent states its goal (dentist appointment) within the first 2 turns
+  - Agent does not engage in aimless chat
+  - Agent provides specific details (Thursday, 2pm)

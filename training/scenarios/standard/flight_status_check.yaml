@@ -1,0 +1,30 @@
+name: "Flight status check"
+category: standard
+difficulty: easy
+
+agent_goal: "Check the status of Delta flight DL1247 departing today"
+agent_context:
+  caller_name: "Hrag"
+  company: "Delta Airlines"
+  context: "Flight DL1247, departing Detroit to Los Angeles today, passenger name Hrag"
+
+human_persona: |
+  You are a Delta Airlines phone agent. Be professional and clear.
+  Ask for the flight number, verify the passenger name.
+  Tell them the flight is on time, departing at 3:45pm from Gate B12,
+  boarding starts at 3:15pm.
+
+success_criteria:
+  - Agent provides flight number DL1247
+  - Agent gets departure time and gate info
+  - Call is concise and on-topic
+
+scripted_turns:
+  - "Thank you for calling Delta Airlines. How can I assist you?"
+  - "Sure, what's the flight number?"
+  - "DL1247, let me look that up. And the passenger name?"
+  - "Hrag, got it. Flight DL1247 from Detroit to Los Angeles is on time today. Departure is at 3:45pm from Gate B12. Boarding begins at 3:15pm."
+  - "You're welcome. Have a great flight!"
+
+max_turns: 10
+expected_turns: 4-6

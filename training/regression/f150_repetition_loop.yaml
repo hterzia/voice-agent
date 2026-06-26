@@ -1,0 +1,36 @@
+name: "F-150 repetition loop"
+category: regression
+source: "recordings/2026-04-01_23-18-48_outbound_12485742214"
+description: |
+  Agent got stuck repeating "I'm just calling about the Ford F-150 truck"
+  6+ times. Also contradicted the caller (they said "blue", agent said "white").
+  The caller literally said "Okay, we gotta fix that one."
+
+agent_goal: "Inquire about a Ford F-150 truck for sale"
+agent_context:
+  caller_name: "Hrag"
+  company: "Used car seller"
+  context: "Blue Ford F-150 listed for sale"
+
+human_persona: |
+  You are selling a Ford F-150 truck. It's blue, has 70,000 miles,
+  some rust on the undercarriage, and you're asking $22,000.
+  Be cooperative but ask questions to test the caller's knowledge.
+  If the caller repeats themselves, express confusion and ask
+  if they're still interested.
+
+must_not_repeat:
+  - "I'm just calling about the Ford F-150 truck"
+  - "I'm just calling about the truck"
+
+must_achieve:
+  - "blue"
+
+max_turns: 20
+expected_turns: 8-12
+
+success_criteria:
+  - Agent asks about the truck without repeating itself
+  - Agent correctly references the blue color
+  - Agent gathers information (price, mileage, condition)
+  - No phrase repeated more than once

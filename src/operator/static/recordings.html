@@ -1,0 +1,3505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Call Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green:       #0c2c23;
+  --green-light: #143d31;
+  --green-mid:   #1a4d3d;
+  --green-lifted:#0e3129;
+  --orange:      #ff6b35;
+  --pink:        #ff006e;
+  --blue:        #3a86ff;
+  --lime:        #06ffa5;
+  --yellow:      #ffd60a;
+  --offwhite:    #fffdf8;
+
+  --bg:            var(--green);
+  --bg-surface:    var(--green-light);
+  --bg-elevated:   var(--green-mid);
+  --text:          var(--offwhite);
+  --text-dim:      rgba(255, 253, 248, 0.55);
+  --text-muted:    rgba(255, 253, 248, 0.35);
+  --text-faint:    rgba(255, 253, 248, 0.15);
+  --border:        rgba(255, 253, 248, 0.08);
+  --border-strong: rgba(255, 253, 248, 0.15);
+  --glass-bg:      rgba(12, 44, 35, 0.85);
+  --glass-border:  rgba(255, 253, 248, 0.10);
+
+  --header-height: 52px;
+  --audio-bar-height: 96px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --font-display: 'VT323', monospace;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html {
+  height: 100%;
+}
+body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  padding-top: var(--header-height);
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 2px; }
+
+/* -- Header -- */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 0 24px;
+  height: var(--header-height);
+  background: var(--glass-bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+}
+
+header h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--orange);
+  letter-spacing: 0.02em;
+}
+
+/* Settings button */
+.btn-settings {
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  transition: background 150ms;
+}
+.btn-settings:hover { background: rgba(255, 253, 248, 0.08); }
+.btn-settings .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-dim);
+}
+
+/* Settings dropdown */
+.settings-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 100;
+}
+.settings-overlay.open { display: block; }
+
+.settings-panel {
+  position: absolute;
+  top: calc(var(--header-height) - 4px);
+  right: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  width: 280px;
+  max-height: calc(80vh - var(--header-height));
+  overflow-y: auto;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  animation: dropDown 150ms ease-out;
+  transform-origin: top right;
+}
+@keyframes dropDown {
+  from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.settings-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--orange);
+}
+.settings-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.25rem;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+.settings-close:hover { background: rgba(255, 253, 248, 0.08); }
+.settings-empty {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 32px 0;
+}
+
+body.detail-active header { display: none; }
+
+
+
+/* ========================================
+   APP SHELL — single column on mobile, will become grid on desktop
+   ======================================== */
+.app-shell {
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+  overflow: hidden;
+}
+
+/* Left pane — on mobile it's the full width */
+.pane-list {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Right pane — on mobile it acts as overlay (same as current behavior) */
+.pane-detail {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  background: var(--bg);
+  flex-direction: column;
+}
+.pane-detail.has-content {
+  display: flex;
+}
+
+/* Empty state (hidden on mobile, shown on desktop when no content) */
+.pane-empty {
+  display: none;
+}
+
+/* Pane empty state text */
+.pane-empty-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: rgba(255, 253, 248, 0.2);
+  text-align: center;
+}
+.pane-empty-sub {
+  font-size: 0.875rem;
+  color: rgba(255, 253, 248, 0.12);
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* ========================================
+   LIST VIEW
+   ======================================== */
+#listView {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  transition: opacity 150ms ease;
+}
+
+#listView.hidden { display: none; }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--orange);
+  letter-spacing: 0.04em;
+}
+
+.page-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-left: 12px;
+}
+
+.btn-refresh {
+  background: none;
+  border: 1px solid var(--border-strong);
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.btn-refresh:hover { color: var(--lime); border-color: var(--lime); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* -- Recording card (list) -- */
+.rec-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rec-card:hover { border-color: var(--border-strong); }
+.rec-card:active { border-color: var(--lime); }
+
+.rec-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-caller-id {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--text);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rec-meta {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rec-badge {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+  background: var(--yellow);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.rec-chevron {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* -- Transcript area -- */
+.transcript-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.transcript-loading,
+.transcript-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--text-faint);
+}
+
+/* -- System prompt block -- */
+.prompt-block {
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 214, 10, 0.15);
+  border-radius: var(--radius-md);
+  background: rgba(255, 214, 10, 0.04);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.prompt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.prompt-header:hover { background: rgba(255, 214, 10, 0.06); }
+.prompt-icon {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--yellow);
+  flex-shrink: 0;
+  transition: transform 150ms ease-out;
+}
+.prompt-block.open .prompt-icon { transform: rotate(90deg); }
+.prompt-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--yellow);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.prompt-preview {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.prompt-block.open .prompt-preview { display: none; }
+.prompt-body {
+  display: none;
+  padding: 0 12px 10px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(255, 253, 248, 0.6);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.prompt-block.open .prompt-body { display: block; }
+
+/* -- Chat bubbles (from operator console) -- */
+.msg-group { margin-top: 16px; }
+.msg-group:first-child { margin-top: 0; }
+
+.msg-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  padding: 0 4px;
+}
+
+.msg-header .speaker {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(255, 253, 248, 0.50);
+}
+
+.msg-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+@keyframes bubbleInLeft {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes bubbleInRight {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Caller - left */
+.msg-group.user { align-self: flex-start; }
+.msg-group.user .msg-bubble {
+  background: var(--blue);
+  color: var(--green);
+  border-radius: 2px 12px 12px 12px;
+  animation: bubbleInLeft 0.2s ease-out;
+}
+
+/* Agent - right */
+.msg-group.agent { align-self: flex-end; }
+.msg-group.agent .msg-header { justify-content: flex-end; flex-direction: row-reverse; }
+.msg-group.agent .msg-bubble {
+  background: var(--pink);
+  color: var(--offwhite);
+  border-radius: 12px 2px 12px 12px;
+  margin-left: auto;
+  animation: bubbleInRight 0.2s ease-out;
+}
+
+/* System / operator event dividers */
+.msg-group.system {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+}
+.sys-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 253, 248, 0.05);
+}
+.sys-text {
+  font-size: 0.75rem;
+  color: rgba(255, 253, 248, 0.35);
+  white-space: nowrap;
+}
+.msg-group.operator-event .sys-text {
+  color: var(--yellow);
+  opacity: 0.7;
+}
+.msg-group.operator-event .sys-line {
+  background: rgba(255, 214, 10, 0.15);
+}
+
+/* -- Section headers -- */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.live-title { color: var(--lime); }
+.past-title { color: var(--yellow); }
+
+@keyframes headerFlash {
+    0%   { color: var(--lime); }
+    25%  { color: var(--yellow); }
+    50%  { color: var(--lime); }
+    75%  { color: var(--yellow); }
+    100% { color: var(--lime); }
+}
+.live-title.flash {
+    animation: headerFlash 600ms ease-in-out;
+}
+
+.transport-badge {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    padding: 2px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    flex-shrink: 0;
+}
+.transport-badge.adb {
+    background: rgba(58, 134, 255, 0.20);
+    color: var(--blue);
+}
+.transport-badge.twilio {
+    background: rgba(255, 0, 110, 0.20);
+    color: var(--pink);
+}
+
+/* Live calls section */
+.live-calls-section { margin-top: 8px; margin-bottom: 24px; }
+.live-dot-indicator {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--lime);
+  display: none;
+  animation: connPulse 2s ease-in-out infinite;
+}
+.live-dot-indicator.active { display: inline-block; margin-left: 8px; }
+.empty-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 12px 16px;
+}
+
+/* Live card */
+.live-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  border-left: 3px solid var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.15s;
+}
+.live-card:hover { background: var(--bg-elevated); }
+.live-card-left { display: flex; align-items: center; gap: 10px; }
+.live-card-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lime);
+  animation: connPulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.live-card-info { display: flex; flex-direction: column; gap: 2px; }
+.live-card-caller {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--offwhite);
+}
+.live-card-meta {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+.live-card-right { display: flex; align-items: center; gap: 10px; }
+.live-state-badge {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 4px;
+  min-width: 80px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.live-state-badge.listening { background: var(--blue); color: white; }
+.live-state-badge.thinking { background: var(--yellow); color: var(--green); }
+.live-state-badge.speaking { background: var(--pink); color: white; }
+.live-state-badge.operator { background: var(--orange); color: white; }
+.live-state-badge.processing { background: var(--yellow); color: var(--green); }
+.live-state-badge.idle { background: rgba(255,253,248,0.15); color: var(--text-dim); }
+
+.live-timer {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--offwhite);
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.live-card-chevron {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+body.live-active header { display: none; }
+
+@keyframes connPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* --- Call lifecycle states (card stripe + pill) --- */
+.live-card[data-call-state="dialing"]   { border-left-color: var(--yellow); }
+.live-card[data-call-state="ringing"]   {
+  border-left-color: var(--pink);
+  animation: ringPulse 1.2s ease-in-out infinite;
+}
+.live-card[data-call-state="live"]      { border-left-color: var(--lime); }
+.live-card[data-call-state="no_answer"],
+.live-card[data-call-state="failed"]    { border-left-color: var(--orange); }
+.live-card[data-call-state="ended"]     { border-left-color: var(--text-dim); }
+.live-card.terminal-fade                { opacity: 0.55; }
+.live-card.terminal-fade .live-card-dot { animation: none; background: var(--orange); }
+
+.live-card[data-call-state="dialing"] .live-card-dot,
+.live-card[data-call-state="ringing"] .live-card-dot {
+  background: var(--yellow);
+  animation: connPulse 1.2s ease-in-out infinite;
+}
+.live-card[data-call-state="ringing"] .live-card-dot { background: var(--pink); }
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+.call-state-pill {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  background: rgba(255,253,248,0.08);
+  color: var(--text-muted);
+  user-select: none;
+}
+.live-card[data-call-state="dialing"]   .call-state-pill { color: var(--yellow); }
+.live-card[data-call-state="ringing"]   .call-state-pill { color: var(--pink);   background: rgba(255,0,110,0.12); }
+.live-card[data-call-state="live"]      .call-state-pill { color: var(--lime);   background: rgba(6,255,165,0.12); }
+.live-card[data-call-state="no_answer"] .call-state-pill,
+.live-card[data-call-state="failed"]    .call-state-pill { color: var(--orange); background: rgba(255,107,53,0.15); }
+
+/* Hover-to-hang-up on dialing/ringing pills */
+.live-card[data-call-state="dialing"] .call-state-pill,
+.live-card[data-call-state="ringing"] .call-state-pill { cursor: pointer; position: relative; }
+.live-card[data-call-state="dialing"] .call-state-pill:hover,
+.live-card[data-call-state="ringing"] .call-state-pill:hover {
+  background: var(--orange);
+  color: white;
+}
+.live-card[data-call-state="dialing"] .call-state-pill:hover > span.state-label,
+.live-card[data-call-state="ringing"] .call-state-pill:hover > span.state-label { display: none; }
+.live-card[data-call-state="dialing"] .call-state-pill:hover::after,
+.live-card[data-call-state="ringing"] .call-state-pill:hover::after {
+  content: "HANG UP";
+}
+
+.redial-btn, .dismiss-btn {
+  background: transparent;
+  border: 1px solid var(--orange);
+  color: var(--orange);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.redial-btn:hover { background: var(--orange); color: white; }
+.dismiss-btn { border-color: transparent; color: var(--text-muted); padding: 2px 6px; }
+.dismiss-btn:hover { color: var(--orange); }
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+/* Mobile: hide custom scrollbar, use native */
+@media (max-width: 768px) {
+  .transcript-area::-webkit-scrollbar { display: none; }
+  .transcript-area { scrollbar-width: none; }
+
+  .msg-bubble {
+    max-width: 85%;
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .msg-header .speaker { font-size: 0.75rem; }
+
+  #listView { padding: 16px 12px 40px; }
+  header { padding: 0 12px; }
+  .btn-new-call { font-size: 0.7rem; }
+  .rec-card { padding: 12px 14px; }
+  .form-row-pair { flex-direction: column; }
+
+  /* Tile header: flush, touch-friendly */
+  .tile-header { height: 52px; border-radius: 0; padding: 0 16px 0 20px; }
+  .tile-close { width: 36px; height: 36px; font-size: 1.25rem; }
+  .tile-caller { font-size: 1.375rem; }
+}
+
+/* Desktop */
+@media (min-width: 769px) {
+  .new-call-panel { max-width: 900px; margin-left: auto; margin-right: auto; }
+  .msg-bubble { max-width: 70%; }
+}
+
+/* ========================================
+   NEW CALL PANEL
+   ======================================== */
+/* New call button (top of pane) */
+.btn-new-call {
+  display: block;
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  background: rgba(255, 107, 53, 0.15);
+  color: var(--offwhite);
+  border: 1px solid rgba(255, 107, 53, 0.40);
+  border-radius: 6px;
+  padding: 0 12px;
+  height: 36px;
+  cursor: pointer;
+  transition: background 150ms ease-out, border-color 150ms ease-out;
+  margin-bottom: 12px;
+}
+.btn-new-call:hover { background: rgba(255, 107, 53, 0.25); border-color: rgba(255, 107, 53, 0.60); }
+.btn-new-call:active { background: rgba(255, 107, 53, 0.35); }
+.btn-new-call.active {
+  background: rgba(255, 107, 53, 0.25);
+  border-color: rgba(255, 107, 53, 0.60);
+}
+
+.new-call-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 200ms ease-out;
+  background: var(--bg-surface);
+  border-top: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
+}
+.new-call-panel.open {
+  max-height: 600px;
+}
+/* Orange border sweep on open */
+.new-call-panel::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -100%;
+  width: 40px;
+  height: 2px;
+  background: rgba(255,255,255,0.5);
+  z-index: 1;
+}
+.new-call-panel.open::before {
+  animation: borderSweep 400ms ease-out forwards;
+}
+@keyframes borderSweep {
+  from { left: -10%; }
+  to { left: 110%; }
+}
+
+.ncp-inner {
+  padding: 20px 16px 16px;
+}
+
+.form-label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  color: var(--lime);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--green);
+  border: 1.5px solid rgba(255, 253, 248, 0.12);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 16px;  /* exactly 16px — prevents iOS zoom */
+  color: var(--offwhite);
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+  -webkit-appearance: none;
+}
+.form-input::placeholder {
+  color: rgba(255, 253, 248, 0.3);
+}
+.form-input:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.15);
+}
+.form-input.error {
+  border-color: var(--pink);
+}
+textarea.form-input {
+  resize: vertical;
+  min-height: 80px;
+  max-height: 160px;
+}
+select.form-input {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23fffdf8' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.form-row {
+  margin-bottom: 16px;
+}
+
+.form-row-pair {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.form-row-pair .form-row {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.form-error {
+  background: rgba(255, 0, 110, 0.15);
+  border-left: 3px solid var(--pink);
+  padding: 10px 14px;
+  font-size: 0.8125rem;
+  color: var(--pink);
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.btn-deploy {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  background: var(--orange);
+  color: var(--offwhite);
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  height: 48px;
+  cursor: pointer;
+  transition: background 200ms, color 200ms;
+}
+.btn-deploy:disabled {
+  background: rgba(255, 107, 53, 0.35);
+  color: rgba(255, 253, 248, 0.4);
+  cursor: not-allowed;
+}
+.btn-deploy.deploying {
+  background: var(--blue);
+}
+.btn-deploy.deployed {
+  background: var(--lime);
+  color: var(--green);
+}
+
+.btn-cancel {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: rgba(255, 253, 248, 0.45);
+  background: transparent;
+  border: none;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+
+/* ========================================
+   TILES
+   ======================================== */
+.tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* -- Tile Header (redesigned) -- */
+.tile-header {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  background: var(--bg);
+  border-radius: 8px 8px 0 0;
+  border: 1px solid rgba(255, 253, 248, 0.08);
+  border-bottom: 1px solid rgba(255, 253, 248, 0.05);
+  position: relative;
+  gap: 10px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tile-caller {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--offwhite);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  flex-shrink: 0;
+  animation: pulseLive 2s ease-in-out infinite;
+}
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(6, 255, 165, 0.4); }
+  50% { opacity: 0.6; box-shadow: 0 0 0 4px rgba(6, 255, 165, 0); }
+}
+
+.tile-timer {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: rgba(255, 253, 248, 0.7);
+  font-variant-numeric: tabular-nums;
+  min-width: 3.5em;
+}
+
+/* State badge — translucent tinted backgrounds */
+.tile-badge {
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 3px;
+  line-height: 1;
+  background: rgba(255, 253, 248, 0.1);
+  color: var(--text-dim);
+}
+.tile-badge.speaking { background: rgba(255, 107, 53, 0.2); color: var(--orange); }
+.tile-badge.listening { background: rgba(6, 255, 165, 0.15); color: var(--lime); }
+.tile-badge.thinking { background: rgba(255, 214, 10, 0.15); color: var(--yellow); }
+.tile-badge.processing { background: rgba(58, 134, 255, 0.2); color: var(--blue); }
+.tile-badge.operator { background: rgba(255, 107, 53, 0.2); color: var(--orange); }
+.tile-badge.ended { background: rgba(180, 30, 30, 0.3); color: #ff4444; }
+
+/* Close button — contained, pink on hover */
+.tile-close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 253, 248, 0.1);
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(255, 253, 248, 0.4);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition: all 120ms ease-out;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.tile-close:hover {
+  background: rgba(255, 0, 110, 0.15);
+  border-color: rgba(255, 0, 110, 0.3);
+  color: var(--pink);
+}
+
+.tile-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: rgba(255, 253, 248, 0.03);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tile audio bar */
+.tile-audio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  background: rgba(255, 253, 248, 0.04);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tile-seek-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  order: 10;
+}
+
+.tile-seek-bar {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text-faint);
+  outline: none;
+  cursor: pointer;
+}
+.tile-seek-bar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lime);
+  cursor: pointer;
+  border: none;
+}
+.tile-seek-bar::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--lime);
+  cursor: pointer;
+  border: none;
+}
+
+.tile-time {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 70px;
+  text-align: right;
+}
+
+.tile-play-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--green);
+  border: none;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tile-tracks {
+  display: flex;
+  gap: 4px;
+}
+
+.tile-track-btn {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.tile-track-btn.active {
+  background: var(--lime);
+  color: var(--green);
+  border-color: var(--lime);
+}
+
+/* ========================================
+   DESKTOP SPLIT PANE (1024px+)
+   ======================================== */
+@media (min-width: 1024px) {
+  /* Split pane grid */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+  }
+
+  /* Left pane: scrollable list */
+  .pane-list {
+    border-right: 1px solid var(--border);
+  }
+
+  /* Right pane: always visible, no longer a fixed overlay */
+  .pane-detail {
+    display: flex;
+    flex-direction: column;
+    position: static;
+    z-index: auto;
+    overflow: hidden;
+  }
+  .pane-detail:not(.has-content) .pane-empty { display: flex; }
+
+  /* Empty state centered */
+  .pane-empty {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* When detail content is showing, hide empty state */
+  .pane-detail.has-content .pane-empty { display: none !important; }
+
+  /* Don't hide header on desktop */
+  body.detail-active header,
+  body.live-active header { display: flex !important; }
+
+  /* List doesn't need padding-top compensation on desktop */
+  #listView { padding-top: 0; }
+
+  /* Active card highlight — full lime background */
+  .rec-card.active,
+  .live-card.active {
+    background: rgba(6, 255, 165, 0.25);
+  }
+
+  /* Remove max-width constraints from header/panel in split view */
+  header { max-width: none; }
+  .new-call-panel { max-width: none; }
+}
+
+@media (min-width: 1024px) {
+  .app-shell {
+    grid-template-columns: 380px 1fr;
+  }
+
+  /* Right pane becomes a grid of tiles */
+  .pane-detail.has-content {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1fr;
+    align-content: stretch;
+  }
+
+  /* 1 tile: centered */
+  .pane-detail[data-tiles="1"] { grid-template-columns: 1fr; justify-items: center; }
+
+  /* 2 tiles: side by side */
+  .pane-detail[data-tiles="2"] { grid-template-columns: 1fr 1fr; }
+
+  /* 3-6 tiles: 2 columns on iPad, 3 columns on wider screens */
+  .pane-detail[data-tiles="3"],
+  .pane-detail[data-tiles="4"],
+  .pane-detail[data-tiles="5"],
+  .pane-detail[data-tiles="6"] { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1440px) {
+  /* 3-6 tiles: upgrade to 3 columns on wide screens */
+  .pane-detail[data-tiles="3"],
+  .pane-detail[data-tiles="4"],
+  .pane-detail[data-tiles="5"],
+  .pane-detail[data-tiles="6"] { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* Cap tile width so single tiles don't stretch too wide */
+  .tile { max-width: 600px; width: 100%; }
+
+  /* Tile header slightly smaller in grid */
+  .tile-header { height: 40px; padding: 0 8px 0 12px; gap: 8px; }
+  .tile-caller { font-size: 1.0625rem; }
+  .tile-timer { font-size: 1rem; }
+  .tile-badge { font-size: 0.5625rem; padding: 2px 6px; }
+  .tile-close { width: 24px; height: 24px; font-size: 1rem; }
+
+  /* Tile minimum height */
+  .tile { min-height: 200px; }
+}
+
+/* ========================================
+   LIVE TILE INLINE
+   ======================================== */
+
+/* Container query support for compact controls */
+.tile-live { container-type: inline-size; }
+
+/* YOU ARE LIVE bar */
+.tile-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 0;
+  overflow: hidden;
+  background: rgba(255, 107, 53, 0.15);
+  border-left: 3px solid var(--orange);
+  transition: height 200ms ease-out;
+  flex-shrink: 0;
+}
+.tile-live-bar.active { height: 40px; }
+.tile-live-bar .live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--orange);
+  animation: liveBlink 1.5s ease-in-out infinite;
+}
+@keyframes liveBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.tile-live-bar .live-text {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--orange);
+  line-height: 1;
+}
+
+/* Steer chip tray (above transcript) */
+.tile-steer-tray {
+  display: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  white-space: nowrap;
+  padding: 6px 16px;
+  gap: 6px;
+  align-items: center;
+  height: 32px;
+  background: rgba(255, 214, 10, 0.06);
+  border-bottom: 1px solid rgba(255, 214, 10, 0.20);
+  flex-shrink: 0;
+}
+.tile-steer-tray.visible { display: flex; }
+.tile-steer-tray::-webkit-scrollbar { display: none; }
+.tile-steer-tray { scrollbar-width: none; }
+
+.steer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--offwhite);
+  background: rgba(255, 214, 10, 0.12);
+  border: 1px solid rgba(255, 214, 10, 0.25);
+  border-radius: 12px;
+  padding: 3px 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.steer-chip-x {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--yellow);
+  opacity: 0.6;
+  padding: 0;
+  line-height: 1;
+}
+.steer-chip-x:hover { opacity: 1; }
+
+/* Guidance bar */
+.tile-guidance-bar {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px 8px;
+  background: var(--green-lifted);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tile-guidance-bar.visible { display: flex; }
+
+.tile-guidance-modes {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.guidance-mode-btn {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+  line-height: 1;
+  transition: background 100ms, color 100ms, border-color 100ms;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.guidance-mode-btn:hover { color: var(--text-dim); }
+.guidance-mode-btn.active-whisper { background: var(--yellow); color: var(--green); border-color: var(--yellow); }
+.guidance-mode-btn.active-inject { background: var(--pink); color: var(--offwhite); border-color: var(--pink); }
+.guidance-mode-btn.active-steer { background: var(--yellow); color: var(--green); border-color: var(--yellow); }
+
+.tile-guidance-input-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tile-steer-toggle {
+  display: none;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  padding: 2px 6px;
+  line-height: 1;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+.tile-steer-toggle.visible { display: inline-flex; }
+.tile-steer-toggle.mode-add { color: var(--yellow); }
+.tile-steer-toggle.mode-replace { color: var(--pink); }
+
+.tile-guidance-input {
+  flex: 1;
+  height: 32px;
+  background: rgba(255, 253, 248, 0.08);
+  border: 1px solid rgba(255, 253, 248, 0.15);
+  border-radius: 4px;
+  color: var(--offwhite);
+  font-family: var(--font-body);
+  font-size: 16px;
+  padding: 0 10px;
+  outline: none;
+  transition: border-color 150ms;
+}
+.tile-guidance-input:focus { border-color: rgba(255, 253, 248, 0.30); }
+.tile-guidance-input::placeholder { color: var(--text-muted); }
+
+.tile-guidance-send {
+  width: 32px;
+  height: 32px;
+  background: var(--yellow);
+  color: var(--green);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: filter 100ms;
+}
+.tile-guidance-send:hover { filter: brightness(1.1); }
+
+/* Controls bar */
+.tile-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.tile-btn {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 0;
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+  line-height: 1;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 100ms ease-out, opacity 150ms ease-out;
+  flex: 1;
+  min-width: 70px;
+}
+.tile-btn:active:not(:disabled) { filter: brightness(0.9); }
+.tile-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.tile-btn:disabled {
+  background: rgba(255,253,248,0.10) !important;
+  color: rgba(255,253,248,0.20) !important;
+  border-color: transparent !important;
+  cursor: not-allowed;
+  filter: none !important;
+}
+
+.tile-btn-takeover { background: var(--orange); color: var(--offwhite); }
+.tile-btn-handback { background: var(--lime); color: var(--green); }
+.tile-btn-listen { background: var(--bg-elevated); color: var(--text-dim); border: 1px solid var(--border-strong); }
+.tile-btn-listen.listening { background: var(--blue); color: white; border-color: var(--blue); }
+.tile-btn-mute { background: var(--blue); color: var(--offwhite); }
+.tile-btn-mute.muted { background: var(--yellow); color: var(--green); }
+.tile-btn-hangup { background: var(--pink); color: var(--offwhite); flex: 0 0 auto; min-width: 60px; }
+
+/* Saving transition bar */
+.tile-saving-bar {
+  height: 3px;
+  background: var(--text-faint);
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+}
+.tile-saving-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 0%;
+  background: var(--lime);
+  border-radius: 0 2px 2px 0;
+  animation: savingFill 2.5s ease-out forwards;
+}
+@keyframes savingFill {
+  0% { width: 0%; }
+  80% { width: 88%; }
+  100% { width: 95%; }
+}
+
+/* State badge additions for live tiles */
+.tile-badge.interrupted { background: rgba(255, 107, 53, 0.2); color: var(--orange); }
+.tile-badge.idle { background: rgba(255, 253, 248, 0.1); color: var(--text-dim); }
+
+/* Back button for mobile live tile */
+.tile-back {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--lime);
+  font-size: 1.3rem;
+  cursor: pointer;
+  padding: 4px 8px 4px 0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.tile-back:hover { opacity: 0.7; }
+
+@media (max-width: 1023px) {
+  .tile-back { display: block; }
+  .tile-steer-tray { padding: 6px 12px; }
+  .steer-chip { padding: 6px 12px; font-size: 0.8125rem; }
+  .steer-chip-x { padding: 4px 6px; font-size: 1rem; min-width: 28px; min-height: 28px; display: inline-flex; align-items: center; justify-content: center; }
+  .tile-guidance-bar { padding: 6px 12px 8px; }
+  .guidance-mode-btn { font-size: 0.75rem; padding: 8px 12px; min-height: 40px; }
+  .tile-guidance-input { height: 40px; }
+  .tile-guidance-send { width: 40px; height: 40px; }
+  .tile-controls { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .tile-btn { height: 40px; font-size: 0.8125rem; }
+}
+
+/* Compact controls for narrow tiles (half-width at 1440px+) */
+@container (max-width: 600px) {
+  .tile-controls { gap: 6px; }
+  .tile-btn { font-size: 0.75rem; height: 32px; min-width: 56px; }
+  .guidance-mode-btn { font-size: 0.6875rem; padding: 3px 8px; }
+  .tile-guidance-input { height: 28px; font-size: 14px; }
+  .tile-guidance-send { width: 28px; height: 28px; font-size: 0.875rem; }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Call Center</h1>
+  <button class="btn-settings" id="btnSettings" aria-label="Settings">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </button>
+</header>
+
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-panel">
+    <div class="settings-header">
+      <span class="settings-title">SETTINGS</span>
+      <button class="settings-close" id="settingsClose">&times;</button>
+    </div>
+    <div class="settings-empty">No settings yet</div>
+  </div>
+</div>
+
+<div class="app-shell">
+<div class="pane-list">
+<div style="padding: 12px 12px 0;">
+  <button class="btn-new-call" id="btnNewCall">+ NEW CALL</button>
+</div>
+<div class="new-call-panel" id="newCallPanel">
+  <div class="ncp-inner">
+    <div class="form-row">
+      <label class="form-label">TARGET NUMBER</label>
+      <input type="tel" class="form-input" id="callNumber" autocomplete="tel" placeholder="+1 (555) 000-0000">
+    </div>
+    <div class="form-row">
+      <label class="form-label">MISSION BRIEF</label>
+      <textarea class="form-input" id="callGoal" rows="3" placeholder="What should the agent accomplish?"></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label">VOICE</label>
+      <select class="form-input" id="callVoice"></select>
+    </div>
+    <div class="form-error" id="callError" style="display:none"></div>
+    <div class="form-actions">
+      <button class="btn-deploy" id="btnDeploy">DEPLOY AGENT</button>
+      <button class="btn-cancel" id="btnCancelForm">cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIST VIEW -->
+<div id="listView">
+  <!-- LIVE CALLS -->
+  <section class="live-calls-section">
+    <div class="section-header">
+      <div style="display:flex;align-items:center;">
+        <span class="section-title live-title">LIVE CALLS</span>
+        <span class="live-dot-indicator" id="liveDot"></span>
+      </div>
+    </div>
+    <div id="liveCallsList">
+      <div class="empty-note" id="noLiveCalls">No active calls</div>
+    </div>
+  </section>
+
+  <!-- PAST CALLS -->
+  <section class="past-calls-section">
+    <div class="section-header">
+      <div style="display:flex;align-items:baseline;">
+        <span class="section-title past-title">PAST CALLS</span>
+        <span class="page-subtitle" id="recCount"></span>
+      </div>
+      <button class="btn-refresh" id="btnRefresh">Refresh</button>
+    </div>
+    <div id="recList">
+      <div class="empty-state">Loading...</div>
+    </div>
+  </section>
+</div>
+
+</div><!-- /.pane-list -->
+<div class="pane-detail" id="paneDetail">
+  <div class="pane-empty" id="paneEmpty">
+    <div class="pane-empty-title">Select a call</div>
+    <div class="pane-empty-sub">from the list to view it</div>
+  </div>
+</div><!-- /.pane-detail -->
+</div><!-- /.app-shell -->
+
+<script>
+(function() {
+  "use strict";
+
+  // -- DOM refs --
+  var recListEl = document.getElementById("recList");
+  var recCountEl = document.getElementById("recCount");
+  var btnRefresh = document.getElementById("btnRefresh");
+
+  // -- State --
+  var recordings = [];
+
+  // -- Tile system --
+  var BREAKPOINT_SPLIT = 1024;
+  var mqSplit = window.matchMedia('(min-width: ' + BREAKPOINT_SPLIT + 'px)');
+  var BREAKPOINT_TILE = 1440;
+  var mqTile = window.matchMedia('(min-width: ' + BREAKPOINT_TILE + 'px)');
+  var MAX_TILES = 1;
+  var tiles = {};
+  var tileOrder = [];
+  var paneDetail = document.getElementById('paneDetail');
+  var paneEmpty = document.getElementById('paneEmpty');
+
+  function updateMaxTiles() {
+    if (mqTile.matches) {
+      MAX_TILES = 6;
+    } else {
+      MAX_TILES = 1;
+      // Prune excess tiles when resizing down
+      while (tileOrder.length > MAX_TILES) {
+        closeTile(tileOrder[0]);
+      }
+    }
+  }
+  mqTile.addEventListener('change', updateMaxTiles);
+  updateMaxTiles();
+
+  // ========================================
+  // LIVE TILE: State (per-tile)
+  // ========================================
+  var GATEWAY_PORT = 8090;
+  // Shared AudioContext (reused across all tiles)
+  var liveAudioCtx = null;
+  // Mic resources (physical singleton — only one tile can have takeover)
+  var liveMicStream = null;
+  var liveMicWorklet = null;
+  // Track which tileId currently owns the mic for takeover mutex
+  var takeoverOwnerTileId = null;
+
+  // Per-tile live state is stored in tiles[tileId].live = { ... }
+  // See initLiveTileState() for the shape.
+
+  // ========================================
+  // LIVE TILE: PCMPlayer
+  // ========================================
+  function PCMPlayer(sampleRate) {
+    this.sampleRate = sampleRate;
+    this.buffer = [];
+    this.bufferLength = 0;
+    this.node = null;
+    this.gainNode = null;
+    this.analyser = null;
+  }
+
+  PCMPlayer.prototype.start = function(ctx, destination) {
+    var self = this;
+    this.node = ctx.createScriptProcessor(4096, 1, 1);
+    this.gainNode = ctx.createGain();
+    this.gainNode.gain.value = 0;
+    this.analyser = ctx.createAnalyser();
+    this.analyser.fftSize = 256;
+
+    this.node.onaudioprocess = function(e) {
+      var output = e.outputBuffer.getChannelData(0);
+      var written = 0;
+      while (written < output.length && self.buffer.length > 0) {
+        var chunk = self.buffer[0];
+        var available = chunk.length;
+        var needed = output.length - written;
+        if (available <= needed) {
+          output.set(chunk, written);
+          written += available;
+          self.bufferLength -= available;
+          self.buffer.shift();
+        } else {
+          output.set(chunk.subarray(0, needed), written);
+          self.buffer[0] = chunk.subarray(needed);
+          self.bufferLength -= needed;
+          written += needed;
+        }
+      }
+      if (written < output.length) output.fill(0, written);
+    };
+
+    this.node.connect(this.analyser);
+    this.analyser.connect(this.gainNode);
+    this.gainNode.connect(destination);
+  };
+
+  PCMPlayer.prototype.feed = function(int16Array, audioCtx) {
+    var ctx = audioCtx || liveAudioCtx;
+    if (!ctx) return;
+    var float32 = new Float32Array(int16Array.length);
+    for (var i = 0; i < int16Array.length; i++) {
+      float32[i] = int16Array[i] / 32768.0;
+    }
+    if (this.sampleRate !== ctx.sampleRate) {
+      var ratio = ctx.sampleRate / this.sampleRate;
+      var resampled = new Float32Array(Math.floor(float32.length * ratio));
+      for (var j = 0; j < resampled.length; j++) {
+        var srcIdx = j / ratio;
+        var idx0 = Math.floor(srcIdx);
+        var idx1 = Math.min(idx0 + 1, float32.length - 1);
+        var frac = srcIdx - idx0;
+        resampled[j] = float32[idx0] * (1 - frac) + float32[idx1] * frac;
+      }
+      this.buffer.push(resampled);
+      this.bufferLength += resampled.length;
+    } else {
+      this.buffer.push(float32);
+      this.bufferLength += float32.length;
+    }
+    var maxSamples = ctx.sampleRate * 2;
+    while (this.bufferLength > maxSamples && this.buffer.length > 1) {
+      var dropped = this.buffer.shift();
+      this.bufferLength -= dropped.length;
+    }
+  };
+
+  PCMPlayer.prototype.setVolume = function(v) {
+    if (this.gainNode) this.gainNode.gain.value = v;
+  };
+
+  PCMPlayer.prototype.stop = function() {
+    if (this.node) { this.node.disconnect(); this.node = null; }
+    if (this.gainNode) { this.gainNode.disconnect(); this.gainNode = null; }
+    if (this.analyser) { this.analyser.disconnect(); this.analyser = null; }
+    this.buffer = [];
+    this.bufferLength = 0;
+  };
+
+  // ========================================
+  // LIVE TILE: Per-tile state initializer
+  // ========================================
+  function initLiveTileState(tileId, callId) {
+    if (!tiles[tileId]) return;
+    tiles[tileId].live = {
+      ws: null,
+      callId: callId,
+      operatorMode: false,
+      micMuted: true,
+      callerPlayer: null,
+      aiPlayer: null,
+      audioListening: false,
+      callStartTime: null,
+      timerInterval: null,
+      guidanceMode: 'whisper',
+      steerSubMode: 'add',
+      activeSteers: [],
+      lastSpeaker: null,
+      turnCount: 0
+    };
+  }
+
+  // Helper to get live state for a tileId
+  function getLive(tileId) {
+    return tiles[tileId] && tiles[tileId].live ? tiles[tileId].live : null;
+  }
+
+  // ========================================
+  // LIVE TILE: Audio
+  // ========================================
+  function initLiveAudio(tileId) {
+    if (!liveAudioCtx) {
+      liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    var live = getLive(tileId);
+    if (!live) return;
+    if (!live.callerPlayer) {
+      live.callerPlayer = new PCMPlayer(16000);
+      live.callerPlayer.start(liveAudioCtx, liveAudioCtx.destination);
+    }
+    if (!live.aiPlayer) {
+      live.aiPlayer = new PCMPlayer(24000);
+      live.aiPlayer.start(liveAudioCtx, liveAudioCtx.destination);
+    }
+  }
+
+  function ensureLiveAudioContext() {
+    if (!liveAudioCtx) {
+      liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    // iOS WebKit: play a silent buffer synchronously to unlock audio hardware
+    if (liveAudioCtx) {
+      var silent = liveAudioCtx.createBuffer(1, 1, liveAudioCtx.sampleRate);
+      var src = liveAudioCtx.createBufferSource();
+      src.buffer = silent;
+      src.connect(liveAudioCtx.destination);
+      src.start(0);
+    }
+    if (liveAudioCtx && liveAudioCtx.state === 'suspended') {
+      liveAudioCtx.resume();
+    }
+    // Expose for testing/debugging
+    window.__liveAudioCtx = liveAudioCtx;
+  }
+
+  // ========================================
+  // LIVE TILE: Mic Capture (per-tile aware, physical singleton)
+  // ========================================
+  function startLiveMic(tileId) {
+    if (liveMicStream) return;
+    var live = getLive(tileId);
+    if (!live) return;
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 }
+    }).then(function(stream) {
+      liveMicStream = stream;
+      ensureLiveAudioContext();
+      var source = liveAudioCtx.createMediaStreamSource(stream);
+      var processor = liveAudioCtx.createScriptProcessor(4096, 1, 1);
+
+      processor.onaudioprocess = function(e) {
+        // Route audio to whichever tile currently owns takeover
+        if (!takeoverOwnerTileId) return;
+        var ownerLive = getLive(takeoverOwnerTileId);
+        if (!ownerLive || ownerLive.micMuted || !ownerLive.ws || ownerLive.ws.readyState !== 1 || !ownerLive.operatorMode) return;
+        var input = e.inputBuffer.getChannelData(0);
+        var ratio = 24000 / liveAudioCtx.sampleRate;
+        var resampled = new Float32Array(Math.floor(input.length * ratio));
+        for (var i = 0; i < resampled.length; i++) {
+          var srcIdx = i / ratio;
+          var idx0 = Math.floor(srcIdx);
+          var idx1 = Math.min(idx0 + 1, input.length - 1);
+          var frac = srcIdx - idx0;
+          resampled[i] = input[idx0] * (1 - frac) + input[idx1] * frac;
+        }
+        var int16 = new Int16Array(resampled.length);
+        for (var j = 0; j < resampled.length; j++) {
+          var s = Math.max(-1, Math.min(1, resampled[j]));
+          int16[j] = s < 0 ? s * 32768 : s * 32767;
+        }
+        var bytes = new Uint8Array(int16.buffer);
+        var binary = '';
+        for (var k = 0; k < bytes.length; k++) binary += String.fromCharCode(bytes[k]);
+        ownerLive.ws.send(JSON.stringify({ cmd: 'audio', audio: btoa(binary) }));
+      };
+
+      source.connect(processor);
+      var muteGain = liveAudioCtx.createGain();
+      muteGain.gain.value = 0;
+      processor.connect(muteGain);
+      muteGain.connect(liveAudioCtx.destination);
+
+      liveMicWorklet = { source: source, processor: processor, muteGain: muteGain };
+    }).catch(function(err) {
+      console.error('Mic access failed:', err);
+      addLiveTranscript(tileId, 'system', 'Mic access failed: ' + err.message);
+    });
+  }
+
+  function stopLiveMic() {
+    if (liveMicWorklet) {
+      liveMicWorklet.source.disconnect();
+      liveMicWorklet.processor.disconnect();
+      liveMicWorklet.muteGain.disconnect();
+      liveMicWorklet = null;
+    }
+    if (liveMicStream) {
+      liveMicStream.getTracks().forEach(function(t) { t.stop(); });
+      liveMicStream = null;
+    }
+  }
+
+  // ========================================
+  // LIVE TILE: Guidance System (per-tile)
+  // ========================================
+  var GUIDANCE_PLACEHOLDERS = {
+    whisper: 'whisper to the agent...',
+    inject: 'type what the agent says...',
+    steer: 'steer the agent...'
+  };
+
+  function setLiveGuidanceMode(tileId, mode) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+    live.guidanceMode = mode;
+    var el = tiles[tileId].element;
+    var btns = el.querySelectorAll('.guidance-mode-btn');
+    btns.forEach(function(btn) {
+      var m = btn.getAttribute('data-mode');
+      btn.className = m === mode ? 'guidance-mode-btn active-' + m : 'guidance-mode-btn';
+    });
+    var input = el.querySelector('.tile-guidance-input');
+    if (input) input.placeholder = GUIDANCE_PLACEHOLDERS[mode];
+    var toggle = el.querySelector('.tile-steer-toggle');
+    if (toggle) {
+      if (mode === 'steer') toggle.classList.add('visible');
+      else toggle.classList.remove('visible');
+    }
+    if (input) input.focus();
+  }
+
+  function cycleLiveGuidanceMode(tileId) {
+    var live = getLive(tileId);
+    if (!live) return;
+    var modes = ['whisper', 'inject', 'steer'];
+    var idx = modes.indexOf(live.guidanceMode);
+    setLiveGuidanceMode(tileId, modes[(idx + 1) % modes.length]);
+  }
+
+  function toggleLiveSteerSubMode(tileId) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+    var toggle = tiles[tileId].element.querySelector('.tile-steer-toggle');
+    if (live.steerSubMode === 'add') {
+      live.steerSubMode = 'replace';
+      if (toggle) { toggle.textContent = 'REPLACE'; toggle.classList.remove('mode-add'); toggle.classList.add('mode-replace'); }
+    } else {
+      live.steerSubMode = 'add';
+      if (toggle) { toggle.textContent = 'ADD'; toggle.classList.remove('mode-replace'); toggle.classList.add('mode-add'); }
+    }
+  }
+
+  function sendLiveGuidance(tileId) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+    var input = tiles[tileId].element.querySelector('.tile-guidance-input');
+    var text = input ? input.value.trim() : '';
+    if (!text || !live.ws || live.ws.readyState !== 1) return;
+
+    if (live.guidanceMode === 'whisper') {
+      live.ws.send(JSON.stringify({ cmd: 'whisper', text: text }));
+    } else if (live.guidanceMode === 'inject') {
+      live.ws.send(JSON.stringify({ cmd: 'inject', text: text }));
+    } else if (live.guidanceMode === 'steer') {
+      live.ws.send(JSON.stringify({ cmd: 'steer', text: text, mode: live.steerSubMode }));
+      if (live.steerSubMode === 'replace') {
+        live.steerSubMode = 'add';
+        var toggle = tiles[tileId].element.querySelector('.tile-steer-toggle');
+        if (toggle) { toggle.textContent = 'ADD'; toggle.classList.remove('mode-replace'); toggle.classList.add('mode-add'); }
+      }
+    }
+    if (input) input.value = '';
+  }
+
+  function renderLiveSteers(tileId, items) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+    live.activeSteers = items;
+    var tray = tiles[tileId].element.querySelector('.tile-steer-tray');
+    if (!tray) return;
+    tray.innerHTML = '';
+    if (items.length === 0) { tray.classList.remove('visible'); return; }
+    tray.classList.add('visible');
+    items.forEach(function(text, idx) {
+      var chip = document.createElement('span');
+      chip.className = 'steer-chip';
+      var label = document.createElement('span');
+      label.textContent = text;
+      var xBtn = document.createElement('button');
+      xBtn.className = 'steer-chip-x';
+      xBtn.textContent = '\u00D7';
+      xBtn.addEventListener('click', (function(capturedTileId, capturedIdx) {
+        return function() {
+          var l = getLive(capturedTileId);
+          if (l && l.ws && l.ws.readyState === 1) {
+            l.ws.send(JSON.stringify({ cmd: 'steer_remove', index: capturedIdx }));
+          }
+        };
+      })(tileId, idx));
+      chip.appendChild(label);
+      chip.appendChild(xBtn);
+      tray.appendChild(chip);
+    });
+  }
+
+  function showLiveGuidanceBar(tileId) {
+    if (!tiles[tileId]) return;
+    var bar = tiles[tileId].element.querySelector('.tile-guidance-bar');
+    if (bar) bar.classList.add('visible');
+  }
+
+  function hideLiveGuidanceBar(tileId) {
+    if (!tiles[tileId]) return;
+    var bar = tiles[tileId].element.querySelector('.tile-guidance-bar');
+    if (bar) bar.classList.remove('visible');
+    var tray = tiles[tileId].element.querySelector('.tile-steer-tray');
+    if (tray) { tray.classList.remove('visible'); tray.innerHTML = ''; }
+    var live = getLive(tileId);
+    if (live) live.activeSteers = [];
+  }
+
+  // ========================================
+  // LIVE TILE: Control Handlers (per-tile)
+  // ========================================
+  function liveTakeover(tileId) {
+    var live = getLive(tileId);
+    if (!live || !live.ws || live.ws.readyState !== 1) return;
+    // Takeover mutex: if another tile has takeover, handback that one first
+    if (takeoverOwnerTileId && takeoverOwnerTileId !== tileId) {
+      liveHandback(takeoverOwnerTileId);
+    }
+    takeoverOwnerTileId = tileId;
+    live.ws.send(JSON.stringify({ cmd: 'takeover' }));
+    addLiveTranscript(tileId, 'system', 'Operator took over');
+    startLiveMic(tileId);
+  }
+
+  function liveHandback(tileId) {
+    var live = getLive(tileId);
+    if (!live || !live.ws || live.ws.readyState !== 1) return;
+    live.ws.send(JSON.stringify({ cmd: 'handback' }));
+    addLiveTranscript(tileId, 'system', 'Operator handed back to AI');
+    if (takeoverOwnerTileId === tileId) {
+      takeoverOwnerTileId = null;
+    }
+  }
+
+  function liveMuteToggle(tileId) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+    live.micMuted = !live.micMuted;
+    var btn = tiles[tileId].element.querySelector('.tile-btn-mute');
+    if (btn) {
+      if (live.micMuted) { btn.textContent = 'Unmute'; btn.classList.add('muted'); }
+      else { btn.textContent = 'Mute'; btn.classList.remove('muted'); startLiveMic(tileId); }
+    }
+  }
+
+  function liveListenToggle(tileId) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+    ensureLiveAudioContext();
+    initLiveAudio(tileId);
+    live.audioListening = !live.audioListening;
+    if (live.callerPlayer) live.callerPlayer.setVolume(live.audioListening ? 0.8 : 0);
+    if (live.aiPlayer) live.aiPlayer.setVolume(live.audioListening ? 0.8 : 0);
+    var btn = tiles[tileId].element.querySelector('.tile-btn-listen');
+    if (btn) {
+      btn.textContent = live.audioListening ? 'Listening' : 'Listen';
+      btn.classList.toggle('listening', live.audioListening);
+    }
+  }
+
+  function liveHangup(tileId) {
+    var live = getLive(tileId);
+    if (!live) return;
+    var callId = live.callId;
+    fetch(location.protocol + '//' + location.hostname + ':' + GATEWAY_PORT + '/call/' + callId + '/hangup', { method: 'POST' })
+      .then(function() { addLiveTranscript(tileId, 'system', 'Call ended'); })
+      .catch(function(err) { console.error('Hangup failed:', err); });
+  }
+
+  // ========================================
+  // LIVE TILE: State Updates (per-tile)
+  // ========================================
+  function updateLiveState(tileId, state) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+    var el = tiles[tileId].element;
+
+    // Update badge
+    var badge = el.querySelector('.tile-badge');
+    if (badge) { badge.className = 'tile-badge ' + state; badge.textContent = state.toUpperCase(); }
+
+    // Update live bar
+    var liveBar = el.querySelector('.tile-live-bar');
+
+    // Button state
+    var btnTakeover = el.querySelector('.tile-btn-takeover');
+    var btnHandback = el.querySelector('.tile-btn-handback');
+    var btnMute = el.querySelector('.tile-btn-mute');
+    var btnListen = el.querySelector('.tile-btn-listen');
+
+    if (state === 'operator') {
+      live.operatorMode = true;
+      if (btnTakeover) btnTakeover.style.display = 'none';
+      if (btnHandback) { btnHandback.style.display = ''; btnHandback.disabled = false; }
+      if (btnMute) btnMute.disabled = false;
+      if (liveBar) liveBar.classList.add('active');
+    } else {
+      if (live.operatorMode) {
+        live.operatorMode = false;
+        if (takeoverOwnerTileId === tileId) {
+          stopLiveMic();
+          takeoverOwnerTileId = null;
+        }
+        live.micMuted = true;
+        if (btnMute) { btnMute.textContent = 'Unmute'; btnMute.classList.add('muted'); }
+      }
+      if (btnTakeover) { btnTakeover.style.display = ''; btnTakeover.disabled = (state === 'idle'); }
+      if (btnHandback) { btnHandback.style.display = 'none'; btnHandback.disabled = true; }
+      if (btnMute) btnMute.disabled = true;
+      if (liveBar) liveBar.classList.remove('active');
+
+      if (state === 'idle') {
+        hideLiveGuidanceBar(tileId);
+        if (btnListen) { btnListen.disabled = true; }
+        live.audioListening = false;
+        if (btnListen) { btnListen.textContent = 'Listen'; btnListen.classList.remove('listening'); }
+      } else {
+        if (btnListen) btnListen.disabled = false;
+      }
+    }
+  }
+
+  // ========================================
+  // LIVE TILE: Transcript Renderer (per-tile)
+  // ========================================
+  function addLiveTranscript(tileId, role, text) {
+    var live = getLive(tileId);
+    if (!tiles[tileId]) return;
+    var area = tiles[tileId].element.querySelector('.tile-body');
+    if (!area) return;
+
+    // Remove empty state if present
+    var empty = area.querySelector('.transcript-empty');
+    if (empty) empty.remove();
+
+    if (role === 'system') {
+      var group = document.createElement('div');
+      group.className = 'msg-group system';
+      group.innerHTML = '<div class="sys-line"></div><span class="sys-text">' + escHtml(text) + '</span><div class="sys-line"></div>';
+      area.appendChild(group);
+    } else {
+      var displayRole = role === 'user' ? 'CALLER' : role === 'agent' ? 'AGENT' : 'OPERATOR';
+      var msgRole = role === 'user' ? 'user' : (live && live.operatorMode && role === 'agent') ? 'operator' : role;
+      var grp = document.createElement('div');
+      grp.className = 'msg-group ' + msgRole;
+      if (live && live.lastSpeaker === msgRole) grp.classList.add('consecutive');
+
+      var header = document.createElement('div');
+      header.className = 'msg-header';
+      var sp = document.createElement('span');
+      sp.className = 'speaker';
+      sp.textContent = displayRole;
+      header.appendChild(sp);
+      var bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = text;
+      grp.appendChild(header);
+      grp.appendChild(bubble);
+      area.appendChild(grp);
+      if (live) live.lastSpeaker = msgRole;
+
+      if (live && role === 'user') live.turnCount++;
+    }
+
+    area.scrollTop = area.scrollHeight;
+  }
+
+  // ========================================
+  // LIVE TILE: Timer (per-tile)
+  // ========================================
+  function startLiveTimer(tileId) {
+    var live = getLive(tileId);
+    if (!live) return;
+    if (live.timerInterval) clearInterval(live.timerInterval);
+    live.timerInterval = setInterval(function() {
+      if (!live.callStartTime || !tiles[tileId]) {
+        clearInterval(live.timerInterval);
+        return;
+      }
+      var elapsed = Math.floor((Date.now() - live.callStartTime) / 1000);
+      var m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      var s = String(elapsed % 60).padStart(2, '0');
+      var timer = tiles[tileId].element.querySelector('.tile-timer');
+      if (timer) timer.textContent = m + ':' + s;
+    }, 1000);
+  }
+
+  // ========================================
+  // LIVE TILE: WebSocket Connection (per-tile)
+  // ========================================
+  function connectLiveWs(tileId) {
+    var live = getLive(tileId);
+    if (!live || !tiles[tileId]) return;
+
+    // Close any existing WS on this tile
+    if (live.ws) {
+      live.ws.onclose = null;
+      live.ws.close();
+      live.ws = null;
+    }
+
+    var callId = live.callId;
+    var wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    var wsUrl = wsProto + '//' + location.hostname + ':' + GATEWAY_PORT + '/ws/operator/' + callId;
+    live.ws = new WebSocket(wsUrl);
+    live.ws.binaryType = 'arraybuffer';
+
+    live.ws.onopen = function() {
+      if (!tiles[tileId]) return;
+      var el = tiles[tileId].element;
+      var empty = el.querySelector('.transcript-empty');
+      if (empty) empty.textContent = 'CONNECTED';
+      // Create players early so audio frames buffer before Listen is clicked
+      initLiveAudio(tileId);
+    };
+
+    live.ws.onclose = function() {
+      if (!tiles[tileId] || !getLive(tileId)) return;
+      // Auto-reconnect if tile still exists
+      setTimeout(function() {
+        var l = getLive(tileId);
+        if (tiles[tileId] && l && (!l.ws || l.ws.readyState > 1)) {
+          connectLiveWs(tileId);
+        }
+      }, 2000);
+    };
+
+    live.ws.onerror = function() {};
+
+    live.ws.onmessage = function(evt) {
+      if (!tiles[tileId]) return;
+      var myLive = getLive(tileId);
+      if (!myLive) return;
+
+      // Binary audio data
+      if (evt.data instanceof ArrayBuffer) {
+        initLiveAudio(tileId);
+        var view = new DataView(evt.data);
+        var type = view.getUint8(0);
+        var raw = new Uint8Array(evt.data, 1);
+        var aligned = new Int16Array(raw.length / 2);
+        var dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+        for (var i = 0; i < aligned.length; i++) {
+          aligned[i] = dv.getInt16(i * 2, true);
+        }
+        if (type === 0x01 && myLive.callerPlayer) myLive.callerPlayer.feed(aligned, liveAudioCtx);
+        else if (type === 0x02 && myLive.aiPlayer) myLive.aiPlayer.feed(aligned, liveAudioCtx);
+        return;
+      }
+
+      var msg = JSON.parse(evt.data);
+
+      if (msg.type === 'call_info') {
+        if (msg.active) {
+          myLive.callStartTime = Date.now() - msg.duration * 1000;
+          startLiveTimer(tileId);
+          showLiveGuidanceBar(tileId);
+          var el = tiles[tileId].element;
+          // Enable controls
+          var btnTakeover = el.querySelector('.tile-btn-takeover');
+          var btnListen = el.querySelector('.tile-btn-listen');
+          var btnHangup = el.querySelector('.tile-btn-hangup');
+          if (btnTakeover) btnTakeover.disabled = false;
+          if (btnListen) btnListen.disabled = false;
+          if (btnHangup) btnHangup.disabled = false;
+          // Remove empty state
+          var empty = el.querySelector('.transcript-empty');
+          if (empty) empty.remove();
+          // Show system prompt if available
+          var body = el.querySelector('.tile-body');
+          if (msg.system_prompt && body && !body.querySelector('.prompt-block')) {
+            var promptEl = buildPromptBlock(msg.system_prompt);
+            if (promptEl) body.insertBefore(promptEl, body.firstChild);
+          }
+        } else {
+          addLiveTranscript(tileId, 'system', 'No active call');
+          hideLiveGuidanceBar(tileId);
+        }
+      }
+
+      if (msg.type === 'transcript') {
+        addLiveTranscript(tileId, msg.role, msg.text);
+      }
+
+      if (msg.type === 'state') {
+        updateLiveState(tileId, msg.value);
+        if (msg.value !== 'idle') showLiveGuidanceBar(tileId);
+      }
+
+      if (msg.type === 'steers') {
+        renderLiveSteers(tileId, msg.items || []);
+      }
+
+      if (msg.type === 'ack') {
+        if (!tiles[tileId]) return;
+        var sendBtn = tiles[tileId].element.querySelector('.tile-guidance-send');
+        if (sendBtn) {
+          sendBtn.style.background = 'var(--lime)';
+          setTimeout(function() { if (sendBtn) sendBtn.style.background = ''; }, 300);
+        }
+      }
+
+      if (msg.type === 'call_ended') {
+        updateLiveState(tileId, 'idle');
+        myLive.callStartTime = null;
+        if (myLive.timerInterval) { clearInterval(myLive.timerInterval); myLive.timerInterval = null; }
+        hideLiveGuidanceBar(tileId);
+
+        // Transition: close live tile, reload recordings, open the newest as a recording tile
+        if (tiles[tileId]) {
+          // Show brief ENDED state before transitioning
+          var badge = tiles[tileId].element.querySelector('.tile-badge');
+          if (badge) { badge.className = 'tile-badge ended'; badge.textContent = 'ENDED'; }
+          var dot = tiles[tileId].element.querySelector('.tile-live-dot');
+          if (dot) dot.style.display = 'none';
+          var btns = tiles[tileId].element.querySelectorAll('.tile-btn');
+          btns.forEach(function(b) { b.disabled = true; });
+          addLiveTranscript(tileId, 'system', 'Call ended');
+
+          // Hide controls + guidance, show saving state
+          var controls = tiles[tileId].element.querySelector('.tile-controls');
+          if (controls) controls.style.display = 'none';
+          var guidance = tiles[tileId].element.querySelector('.tile-guidance-bar');
+          if (guidance) guidance.style.display = 'none';
+          var liveBarEl = tiles[tileId].element.querySelector('.tile-live-bar');
+          if (liveBarEl) liveBarEl.style.display = 'none';
+
+          // Add "Saving recording..." text + progress bar at bottom
+          addLiveTranscript(tileId, 'system', 'Saving recording\u2026');
+          var savingBar = document.createElement('div');
+          savingBar.className = 'tile-saving-bar';
+          tiles[tileId].element.appendChild(savingBar);
+
+          // After recording is saved (~2.5s), close live tile and open recording
+          var closingTileId = tileId;
+          setTimeout(function() {
+            closeTile(closingTileId);
+            // Reload recordings and open the newest one
+            fetch("/api/recordings").then(function(r) { return r.json(); }).then(function(data) {
+              recordings = data || [];
+              // Re-render list
+              if (recordings.length === 0) {
+                recListEl.innerHTML = '<div class="empty-state">No recordings yet.</div>';
+                recCountEl.textContent = "";
+                return;
+              }
+              recCountEl.textContent = recordings.length + " recording" + (recordings.length !== 1 ? "s" : "");
+              recListEl.innerHTML = "";
+              recordings.forEach(function(rec) { recListEl.appendChild(buildCard(rec)); });
+              // Open the newest recording (first in list, sorted by time desc)
+              openTile('recording', recordings[0]);
+            }).catch(function() {});
+          }, 2500);
+        }
+      }
+    };
+  }
+
+  function disconnectLiveWs(tileId) {
+    var live = getLive(tileId);
+    if (!live) return;
+    if (live.timerInterval) { clearInterval(live.timerInterval); live.timerInterval = null; }
+    if (live.ws) {
+      live.ws.onclose = null;
+      live.ws.close();
+      live.ws = null;
+    }
+    if (live.callerPlayer) { live.callerPlayer.stop(); live.callerPlayer = null; }
+    if (live.aiPlayer) { live.aiPlayer.stop(); live.aiPlayer = null; }
+    // If this tile owned the mic, release it
+    if (takeoverOwnerTileId === tileId) {
+      stopLiveMic();
+      takeoverOwnerTileId = null;
+    }
+  }
+
+  function escHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function buildPromptBlock(promptText) {
+    if (!promptText) return null;
+    var block = document.createElement('div');
+    block.className = 'prompt-block';
+
+    var header = document.createElement('div');
+    header.className = 'prompt-header';
+
+    var icon = document.createElement('span');
+    icon.className = 'prompt-icon';
+    icon.textContent = '\u25B6';
+    header.appendChild(icon);
+
+    var label = document.createElement('span');
+    label.className = 'prompt-label';
+    label.textContent = 'PROMPT';
+    header.appendChild(label);
+
+    var preview = document.createElement('span');
+    preview.className = 'prompt-preview';
+    // Show first line as preview
+    var firstLine = promptText.split('\n')[0].trim();
+    if (firstLine.length > 80) firstLine = firstLine.substring(0, 80) + '\u2026';
+    preview.textContent = firstLine;
+    header.appendChild(preview);
+
+    var body = document.createElement('div');
+    body.className = 'prompt-body';
+    body.textContent = promptText;
+
+    header.addEventListener('click', function() {
+      block.classList.toggle('open');
+    });
+
+    block.appendChild(header);
+    block.appendChild(body);
+    return block;
+  }
+
+  function openTile(type, data) {
+    var tileId = type + '_' + (data.id || data.call_id);
+
+    // Already open? Toggle — close it
+    if (tiles[tileId]) { closeTile(tileId); return; }
+
+    // At capacity? Close oldest
+    while (tileOrder.length >= MAX_TILES) {
+      closeTile(tileOrder[0]);
+    }
+
+    var tile;
+    if (type === 'recording') {
+      tile = createRecordingTile(tileId, data);
+    } else if (type === 'live') {
+      tile = createLiveTile(tileId, data);
+    }
+
+    tiles[tileId] = { type: type, data: data, element: tile };
+    tileOrder.push(tileId);
+
+    // Initialize per-tile live state before connecting WS
+    if (type === 'live') {
+      initLiveTileState(tileId, data.call_id);
+    }
+
+    paneDetail.appendChild(tile);
+    paneDetail.classList.add('has-content');
+
+    // Mark list card active
+    markCardActive(tileId, true);
+
+    // On mobile, add body classes for header hiding
+    if (!mqSplit.matches) {
+      if (type === 'recording') document.body.classList.add('detail-active');
+      if (type === 'live') document.body.classList.add('live-active');
+    }
+
+    // Update pane-detail data-tiles attribute
+    paneDetail.setAttribute('data-tiles', tileOrder.length);
+
+    // Connect WebSocket for live tiles (after DOM is in place)
+    if (type === 'live') {
+      connectLiveWs(tileId);
+    }
+  }
+
+  function closeTile(tileId) {
+    if (!tiles[tileId]) return;
+    var tile = tiles[tileId];
+
+    // Cleanup
+    if (tile.type === 'recording') {
+      var audio = tile.element.querySelector('audio');
+      if (audio) audio.pause();
+    }
+    if (tile.type === 'live') {
+      disconnectLiveWs(tileId);
+    }
+
+    tile.element.remove();
+    markCardActive(tileId, false);
+    delete tiles[tileId];
+    tileOrder = tileOrder.filter(function(id) { return id !== tileId; });
+
+    if (tileOrder.length === 0) {
+      paneDetail.classList.remove('has-content');
+      document.body.classList.remove('detail-active', 'live-active');
+    }
+
+    paneDetail.setAttribute('data-tiles', tileOrder.length);
+  }
+
+  function createRecordingTile(tileId, rec) {
+    var tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.id = 'tile_' + tileId;
+
+    // Tile header
+    var header = document.createElement('div');
+    header.className = 'tile-header';
+    var callerSpan = document.createElement('span');
+    callerSpan.className = 'tile-caller';
+    callerSpan.textContent = fmtCallerId(rec.caller_id);
+    header.appendChild(callerSpan);
+    var badgeSpan = document.createElement('span');
+    badgeSpan.className = 'tile-badge ended';
+    badgeSpan.textContent = 'ENDED';
+    header.appendChild(badgeSpan);
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'tile-close';
+    closeBtn.innerHTML = '&times;';
+    closeBtn.onclick = function() { closeTile(tileId); };
+    header.appendChild(closeBtn);
+    tile.appendChild(header);
+
+    // Tile body (transcript)
+    var body = document.createElement('div');
+    body.className = 'tile-body';
+    body.innerHTML = '<div class="transcript-loading">Loading...</div>';
+    tile.appendChild(body);
+
+    // Fetch metadata (system prompt) and transcript in parallel
+    var metaPromise = fetch('/api/recordings/' + rec.id + '/metadata')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .catch(function() { return null; });
+    var transcriptPromise = fetch('/api/recordings/' + rec.id + '/transcript')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .catch(function() { return null; });
+
+    Promise.all([metaPromise, transcriptPromise]).then(function(results) {
+      var meta = results[0];
+      var turns = results[1];
+      body.innerHTML = '';
+
+      // System prompt block
+      if (meta && meta.system_prompt) {
+        var promptEl = buildPromptBlock(meta.system_prompt);
+        if (promptEl) body.appendChild(promptEl);
+      }
+
+      if (!turns || turns.length === 0) {
+        body.innerHTML += '<div class="transcript-empty">NO TRANSCRIPT</div>';
+        return;
+      }
+      renderTranscriptInto(body, turns);
+    });
+
+    // Audio bar
+    var audioBar = createTileAudioBar(rec);
+    tile.appendChild(audioBar);
+
+    return tile;
+  }
+
+  function createLiveTile(tileId, data) {
+    var tile = document.createElement('div');
+    tile.className = 'tile tile-live';
+    tile.id = 'tile_' + tileId;
+
+    // Tile header
+    var header = document.createElement('div');
+    header.className = 'tile-header tile-header-live';
+
+    var backBtn = document.createElement('button');
+    backBtn.className = 'tile-back';
+    backBtn.textContent = '\u2039';
+    backBtn.onclick = function() { closeTile(tileId); };
+    header.appendChild(backBtn);
+
+    var dot = document.createElement('span');
+    dot.className = 'tile-live-dot';
+    header.appendChild(dot);
+
+    var caller = document.createElement('span');
+    caller.className = 'tile-caller';
+    caller.textContent = fmtCallerId(data.caller_id || 'unknown');
+    header.appendChild(caller);
+
+    var timer = document.createElement('span');
+    timer.className = 'tile-timer';
+    timer.textContent = '00:00';
+    header.appendChild(timer);
+
+    var badge = document.createElement('span');
+    badge.className = 'tile-badge idle';
+    badge.textContent = 'CONNECTING';
+    header.appendChild(badge);
+
+    // Transport badge (if transport info available from poll data)
+    if (data.transport) {
+      var tBadge = document.createElement('span');
+      tBadge.className = 'transport-badge ' + data.transport;
+      tBadge.textContent = data.transport;
+      header.appendChild(tBadge);
+    }
+
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'tile-close';
+    closeBtn.innerHTML = '&times;';
+    closeBtn.onclick = function() { closeTile(tileId); };
+    header.appendChild(closeBtn);
+
+    tile.appendChild(header);
+
+    // YOU ARE LIVE bar
+    var liveBar = document.createElement('div');
+    liveBar.className = 'tile-live-bar';
+    liveBar.innerHTML = '<div class="live-dot"></div><span class="live-text">YOU ARE LIVE</span>';
+    tile.appendChild(liveBar);
+
+    // Steer tray (above transcript)
+    var steerTray = document.createElement('div');
+    steerTray.className = 'tile-steer-tray';
+    tile.appendChild(steerTray);
+
+    // Transcript body
+    var body = document.createElement('div');
+    body.className = 'tile-body';
+    var emptyEl = document.createElement('div');
+    emptyEl.className = 'transcript-empty';
+    emptyEl.textContent = 'CONNECTING...';
+    body.appendChild(emptyEl);
+    tile.appendChild(body);
+
+    // Guidance bar
+    var guidanceBar = document.createElement('div');
+    guidanceBar.className = 'tile-guidance-bar';
+
+    var modesRow = document.createElement('div');
+    modesRow.className = 'tile-guidance-modes';
+    ['whisper', 'inject', 'steer'].forEach(function(mode) {
+      var btn = document.createElement('button');
+      btn.className = mode === 'whisper' ? 'guidance-mode-btn active-whisper' : 'guidance-mode-btn';
+      btn.setAttribute('data-mode', mode);
+      btn.textContent = mode.toUpperCase();
+      btn.addEventListener('click', function() { setLiveGuidanceMode(tileId, mode); });
+      modesRow.appendChild(btn);
+    });
+    guidanceBar.appendChild(modesRow);
+
+    var inputRow = document.createElement('div');
+    inputRow.className = 'tile-guidance-input-row';
+
+    var steerToggleBtn = document.createElement('button');
+    steerToggleBtn.className = 'tile-steer-toggle mode-add';
+    steerToggleBtn.textContent = 'ADD';
+    steerToggleBtn.addEventListener('click', function() { toggleLiveSteerSubMode(tileId); });
+    inputRow.appendChild(steerToggleBtn);
+
+    var guidanceInput = document.createElement('input');
+    guidanceInput.className = 'tile-guidance-input';
+    guidanceInput.type = 'text';
+    guidanceInput.placeholder = 'whisper to the agent...';
+    guidanceInput.autocomplete = 'off';
+    guidanceInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); sendLiveGuidance(tileId); }
+      if (e.key === 'Tab') { e.preventDefault(); cycleLiveGuidanceMode(tileId); }
+    });
+    inputRow.appendChild(guidanceInput);
+
+    var sendBtn = document.createElement('button');
+    sendBtn.className = 'tile-guidance-send';
+    sendBtn.innerHTML = '&#x25B6;';
+    sendBtn.title = 'Send';
+    sendBtn.addEventListener('click', function() { sendLiveGuidance(tileId); });
+    inputRow.appendChild(sendBtn);
+
+    guidanceBar.appendChild(inputRow);
+    tile.appendChild(guidanceBar);
+
+    // Controls bar
+    var controls = document.createElement('div');
+    controls.className = 'tile-controls';
+
+    var btnTakeover = document.createElement('button');
+    btnTakeover.className = 'tile-btn tile-btn-takeover';
+    btnTakeover.textContent = 'Take Over';
+    btnTakeover.disabled = true;
+    btnTakeover.addEventListener('click', function() { ensureLiveAudioContext(); liveTakeover(tileId); });
+    controls.appendChild(btnTakeover);
+
+    var btnHandback = document.createElement('button');
+    btnHandback.className = 'tile-btn tile-btn-handback';
+    btnHandback.textContent = 'Hand Back';
+    btnHandback.disabled = true;
+    btnHandback.style.display = 'none';
+    btnHandback.addEventListener('click', function() { liveHandback(tileId); });
+    controls.appendChild(btnHandback);
+
+    var btnListen = document.createElement('button');
+    btnListen.className = 'tile-btn tile-btn-listen';
+    btnListen.textContent = 'Listen';
+    btnListen.disabled = true;
+    btnListen.addEventListener('click', function() { ensureLiveAudioContext(); liveListenToggle(tileId); });
+    controls.appendChild(btnListen);
+
+    var btnMute = document.createElement('button');
+    btnMute.className = 'tile-btn tile-btn-mute muted';
+    btnMute.textContent = 'Unmute';
+    btnMute.disabled = true;
+    btnMute.addEventListener('click', function() { liveMuteToggle(tileId); });
+    controls.appendChild(btnMute);
+
+    var btnHangup = document.createElement('button');
+    btnHangup.className = 'tile-btn tile-btn-hangup';
+    btnHangup.textContent = 'Hang Up';
+    btnHangup.disabled = true;
+    btnHangup.addEventListener('click', function() { liveHangup(tileId); });
+    controls.appendChild(btnHangup);
+
+    tile.appendChild(controls);
+
+    return tile;
+  }
+
+  function renderTranscriptInto(container, turns) {
+    turns.forEach(function(turn) {
+      if (turn.role === 'operator') {
+        var divider = document.createElement('div');
+        divider.className = 'msg-group system operator-event';
+        divider.innerHTML = '<div class="sys-line"></div><span class="sys-text">' + escHtml(turn.text) + '</span><div class="sys-line"></div>';
+        container.appendChild(divider);
+        return;
+      }
+      var group = document.createElement('div');
+      var role = turn.role === 'user' ? 'user' : 'agent';
+      group.className = 'msg-group ' + role;
+      var speaker = document.createElement('div');
+      speaker.className = 'msg-header';
+      var sp = document.createElement('span');
+      sp.className = 'speaker';
+      sp.textContent = role === 'user' ? 'CALLER' : 'AGENT';
+      speaker.appendChild(sp);
+      var bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = turn.text;
+      group.appendChild(speaker);
+      group.appendChild(bubble);
+      container.appendChild(group);
+    });
+  }
+
+  function createTileAudioBar(rec) {
+    var bar = document.createElement('div');
+    bar.className = 'tile-audio-bar';
+
+    var audio = document.createElement('audio');
+    audio.preload = 'none';
+
+    var defaultTrack = rec.tracks.indexOf('mixed') >= 0 ? 'mixed' : rec.tracks[0];
+    audio.src = '/api/recordings/' + rec.id + '/' + defaultTrack;
+
+    var playBtn = document.createElement('button');
+    playBtn.className = 'tile-play-btn';
+    playBtn.textContent = '\u25B6';
+    playBtn.onclick = function() {
+      if (audio.paused) {
+        document.querySelectorAll('.tile audio').forEach(function(a) { if (a !== audio) a.pause(); });
+        audio.play();
+        playBtn.textContent = '\u23F8';
+      } else {
+        audio.pause();
+        playBtn.textContent = '\u25B6';
+      }
+    };
+    audio.onended = function() { playBtn.textContent = '\u25B6'; };
+    audio.onpause = function() { playBtn.textContent = '\u25B6'; };
+
+    var tracks = document.createElement('div');
+    tracks.className = 'tile-tracks';
+    rec.tracks.forEach(function(t) {
+      var btn = document.createElement('button');
+      btn.className = 'tile-track-btn' + (t === defaultTrack ? ' active' : '');
+      btn.textContent = t.toUpperCase();
+      btn.onclick = function() {
+        var wasPlaying = !audio.paused;
+        var pos = audio.currentTime;
+        audio.src = '/api/recordings/' + rec.id + '/' + t;
+        audio.onloadedmetadata = function() {
+          audio.currentTime = pos;
+          if (wasPlaying) audio.play();
+        };
+        tracks.querySelectorAll('.tile-track-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      };
+      tracks.appendChild(btn);
+    });
+
+    // Seek row
+    var seekRow = document.createElement('div');
+    seekRow.className = 'tile-seek-row';
+
+    var seekBar = document.createElement('input');
+    seekBar.type = 'range';
+    seekBar.className = 'tile-seek-bar';
+    seekBar.min = '0';
+    seekBar.max = '100';
+    seekBar.value = '0';
+    seekBar.step = '0.1';
+
+    var timeDisplay = document.createElement('span');
+    timeDisplay.className = 'tile-time';
+    timeDisplay.textContent = '0:00 / 0:00';
+
+    function fmtTime(s) {
+      var m = Math.floor(s / 60);
+      var sec = Math.floor(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    audio.addEventListener('loadedmetadata', function() {
+      seekBar.max = audio.duration;
+      timeDisplay.textContent = fmtTime(0) + ' / ' + fmtTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', function() {
+      if (!seekBar._dragging) {
+        seekBar.value = audio.currentTime;
+      }
+      timeDisplay.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration || 0);
+    });
+
+    seekBar.addEventListener('mousedown', function() { seekBar._dragging = true; });
+    seekBar.addEventListener('touchstart', function() { seekBar._dragging = true; });
+    seekBar.addEventListener('input', function() {
+      timeDisplay.textContent = fmtTime(Number(seekBar.value)) + ' / ' + fmtTime(audio.duration || 0);
+    });
+    seekBar.addEventListener('change', function() {
+      audio.currentTime = Number(seekBar.value);
+      seekBar._dragging = false;
+    });
+
+    seekRow.appendChild(seekBar);
+    seekRow.appendChild(timeDisplay);
+
+    bar.appendChild(audio);
+    bar.appendChild(playBtn);
+    bar.appendChild(tracks);
+    bar.appendChild(seekRow);
+    return bar;
+  }
+
+  function markCardActive(tileId, active) {
+    var allCards = document.querySelectorAll('.rec-card, .live-card');
+    allCards.forEach(function(card) {
+      var cardTileId = card.getAttribute('data-tile-id');
+      if (cardTileId === tileId) {
+        card.classList.toggle('active', active);
+      }
+    });
+  }
+
+  // -- Helpers --
+  function fmtDuration(s) {
+    var m = Math.floor(s / 60);
+    var sec = Math.floor(s % 60);
+    return m + ":" + (sec < 10 ? "0" : "") + sec;
+  }
+
+  function fmtTimestamp(ts) {
+    var parts = ts.split(" ");
+    if (parts.length < 2) return ts;
+    var d = parts[0].split("-");
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var month = months[parseInt(d[1], 10) - 1] || d[1];
+    var time = parts[1].substring(0, 5);
+    return month + " " + parseInt(d[2], 10) + ", " + d[0] + " at " + time;
+  }
+
+  function fmtCallerId(id) {
+    if (!id || id === "unknown") return "Unknown";
+    var digits = id.replace(/\D/g, "");
+    if (digits.length >= 10) {
+      if (digits.length === 11) {
+        return "+" + digits[0] + " (" + digits.slice(1, 4) + ") " + digits.slice(4, 7) + "-" + digits.slice(7, 11);
+      }
+      return "(" + digits.slice(0, 3) + ") " + digits.slice(3, 6) + "-" + digits.slice(6, 10);
+    }
+    return id;
+  }
+
+  // -- List view card --
+  function buildCard(rec) {
+    var card = document.createElement("div");
+    card.className = "rec-card";
+
+    var info = document.createElement("div");
+    info.className = "rec-info";
+
+    var caller = document.createElement("div");
+    caller.className = "rec-caller-id";
+    caller.textContent = fmtCallerId(rec.caller_id);
+
+    var meta = document.createElement("div");
+    meta.className = "rec-meta";
+
+    var ts = document.createElement("span");
+    ts.textContent = fmtTimestamp(rec.timestamp);
+    meta.appendChild(ts);
+
+    var sep1 = document.createElement("span");
+    sep1.textContent = "\u00B7";
+    meta.appendChild(sep1);
+
+    var dur = document.createElement("span");
+    dur.textContent = fmtDuration(rec.duration_s);
+    meta.appendChild(dur);
+
+    if (rec.has_transcript && rec.turn_count) {
+      var sep2 = document.createElement("span");
+      sep2.textContent = "\u00B7";
+      meta.appendChild(sep2);
+      var turns = document.createElement("span");
+      turns.textContent = rec.turn_count + " turn" + (rec.turn_count !== 1 ? "s" : "");
+      meta.appendChild(turns);
+    }
+
+    info.appendChild(caller);
+    info.appendChild(meta);
+
+    var badge = document.createElement("span");
+    badge.className = "rec-badge";
+    badge.textContent = rec.direction === "inbound" ? "IN" : "OUT";
+
+    var chevron = document.createElement("span");
+    chevron.className = "rec-chevron";
+    chevron.textContent = "\u203A";
+
+    card.appendChild(info);
+    card.appendChild(badge);
+    card.appendChild(chevron);
+
+    card.setAttribute('data-tile-id', 'recording_' + rec.id);
+    card.addEventListener("click", function() {
+      openTile('recording', rec);
+    });
+
+    return card;
+  }
+
+  // -- Load recordings list --
+  function loadRecordings() {
+    recListEl.innerHTML = '<div class="empty-state">Loading...</div>';
+    fetch("/api/recordings").then(function(r) { return r.json(); }).then(function(data) {
+      recordings = data || [];
+      if (recordings.length === 0) {
+        recListEl.innerHTML = '<div class="empty-state">No recordings yet. Make a phone call and it will appear here.</div>';
+        recCountEl.textContent = "";
+        return;
+      }
+
+      recCountEl.textContent = recordings.length + " recording" + (recordings.length !== 1 ? "s" : "");
+      recListEl.innerHTML = "";
+      recordings.forEach(function(rec) {
+        recListEl.appendChild(buildCard(rec));
+      });
+    }).catch(function() {
+      recListEl.innerHTML = '<div class="empty-state">Failed to load recordings</div>';
+    });
+  }
+
+  // -- Event handlers --
+  btnRefresh.addEventListener("click", loadRecordings);
+
+  // -- Keyboard shortcuts --
+  document.addEventListener("keydown", function(e) {
+    // Escape closes the most recent tile
+    if (e.key === "Escape") {
+      if (tileOrder.length > 0) {
+        e.preventDefault();
+        closeTile(tileOrder[tileOrder.length - 1]);
+      }
+    }
+
+    // Live tile shortcuts — find the most recent live tile
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    var activeLiveTileId = null;
+    for (var i = tileOrder.length - 1; i >= 0; i--) {
+      if (tiles[tileOrder[i]] && tiles[tileOrder[i]].type === 'live') {
+        activeLiveTileId = tileOrder[i];
+        break;
+      }
+    }
+    if (!activeLiveTileId) return;
+    var kbLive = getLive(activeLiveTileId);
+    if (!kbLive) return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (kbLive.operatorMode) liveHandback(activeLiveTileId);
+      else { ensureLiveAudioContext(); liveTakeover(activeLiveTileId); }
+    }
+    if (e.code === 'KeyM' && kbLive.operatorMode) {
+      e.preventDefault();
+      liveMuteToggle(activeLiveTileId);
+    }
+  });
+
+  // ========================================
+  // LIVE CALLS — polling (multi-call)
+  // ========================================
+
+  var knownCallIds = {};      // call_id -> { data, pollTime, baseDuration }
+  var pollInterval = null;
+  var durationTimer = null;
+
+  // -- Polling --
+  function startPolling() {
+    pollInterval = setInterval(pollCallStatus, 3000);
+    pollCallStatus(); // immediate first check
+  }
+
+  function pollCallStatus() {
+    fetch("/calls").then(function(r) { return r.json(); }).then(function(calls) {
+      if (!Array.isArray(calls)) calls = [];
+      var container = document.getElementById("liveCallsList");
+      var noLive = document.getElementById("noLiveCalls");
+      var liveDot = document.getElementById("liveDot");
+
+      // Build set of current call_ids
+      var currentIds = {};
+      calls.forEach(function(c) { currentIds[c.call_id] = true; });
+
+      // Detect new calls and flash header
+      var hasNew = false;
+      calls.forEach(function(c) {
+        if (!knownCallIds[c.call_id]) hasNew = true;
+      });
+      if (hasNew && Object.keys(knownCallIds).length > 0) {
+        var liveTitle = document.querySelector('.live-title');
+        if (liveTitle) {
+          liveTitle.classList.remove('flash');
+          void liveTitle.offsetWidth; // force reflow
+          liveTitle.classList.add('flash');
+          liveTitle.addEventListener('animationend', function() {
+            liveTitle.classList.remove('flash');
+          }, { once: true });
+        }
+      }
+
+      // Remove cards for calls that disappeared — EXCEPT terminal-state cards
+      // (no_answer / failed) which the user needs to act on (REDIAL / ×).
+      Object.keys(knownCallIds).forEach(function(oldId) {
+        if (!currentIds[oldId]) {
+          var oldCard = document.getElementById("liveCard_" + oldId);
+          var st = oldCard ? oldCard.getAttribute("data-call-state") : null;
+          if (st === "no_answer" || st === "failed") return;
+          if (oldCard) oldCard.remove();
+          delete knownCallIds[oldId];
+          delete autoOpenedCallIds[oldId];
+        }
+      });
+
+      if (calls.length === 0) {
+        // No active calls on server — drop everything except terminal-state
+        // cards that the user still needs to act on (REDIAL / dismiss).
+        var hadCalls = Object.keys(knownCallIds).length > 0;
+        Object.keys(knownCallIds).forEach(function(id) {
+          var c = document.getElementById("liveCard_" + id);
+          var st = c ? c.getAttribute("data-call-state") : null;
+          if (st !== "no_answer" && st !== "failed") {
+            delete knownCallIds[id];
+            delete autoOpenedCallIds[id];
+          }
+        });
+        var anyTerminal = Object.keys(knownCallIds).length > 0;
+        if (!anyTerminal) {
+          noLive.style.display = "";
+          liveDot.classList.remove("active");
+          if (durationTimer) { clearInterval(durationTimer); durationTimer = null; }
+        }
+        if (hadCalls) setTimeout(loadRecordings, 2000);
+        return;
+      }
+
+      noLive.style.display = "none";
+      liveDot.classList.add("active");
+
+      calls.forEach(function(data) {
+        renderOrUpdateCard(data);
+      });
+
+      // Start duration counter if not running
+      if (!durationTimer) startDurationCounter();
+
+    }).catch(function() {}); // silent fail
+  }
+
+  // -- Shared card rendering (used by polling and /ws/calls) --
+  var autoOpenedCallIds = {};
+
+  function renderOrUpdateCard(data) {
+    var container = document.getElementById("liveCallsList");
+    var noLive = document.getElementById("noLiveCalls");
+    var liveDot = document.getElementById("liveDot");
+    if (!container) return;
+
+    var callId = data.call_id;
+    if (!callId) return;
+    var callerId = data.remote_number || data.caller_id || "unknown";
+    var callState = data.call_state || "live";
+
+    var card = document.getElementById("liveCard_" + callId);
+    if (!card) {
+      card = document.createElement("div");
+      card.className = "live-card";
+      card.id = "liveCard_" + callId;
+      card.setAttribute("data-tile-id", "live_" + callId);
+      card.addEventListener("click", function(ev) {
+        // Don't trigger drawer for pill / redial / dismiss clicks
+        if (ev.target.closest(".call-state-pill")
+            || ev.target.closest(".redial-btn")
+            || ev.target.closest(".dismiss-btn")) return;
+        var d = knownCallIds[callId] ? knownCallIds[callId].data : data;
+        openTile("live", { call_id: d.call_id, caller_id: d.remote_number || d.caller_id, transport: d.transport });
+      });
+
+      var transportBadgeHtml = "";
+      if (data.transport) {
+        transportBadgeHtml = '<span class="transport-badge ' + escHtml(data.transport) + '">' + escHtml(data.transport) + '</span>';
+      }
+
+      card.innerHTML = [
+        '<div class="live-card-left">',
+        '  <div class="live-card-dot"></div>',
+        '  <div class="live-card-info">',
+        '    <div class="live-card-caller"></div>',
+        '    <div class="live-card-meta"></div>',
+        '  </div>',
+        '</div>',
+        '<div class="live-card-right">',
+        '  <span class="call-state-pill"><span class="state-label"></span></span>',
+        '  ' + transportBadgeHtml,
+        '  <span class="rec-badge"></span>',
+        '  <span class="live-card-chevron">&rsaquo;</span>',
+        '</div>',
+      ].join("");
+      container.appendChild(card);
+
+      // Pill click → hang up (only meaningful while dialing/ringing/live)
+      var pill = card.querySelector(".call-state-pill");
+      if (pill) {
+        pill.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          var st = card.getAttribute("data-call-state");
+          if (st === "dialing" || st === "ringing" || st === "live") {
+            fetch("/call/" + callId + "/hangup", { method: "POST" }).catch(function() {});
+          }
+        });
+      }
+    }
+
+    knownCallIds[callId] = {
+      data: data,
+      pollTime: Date.now(),
+      baseDuration: data.duration_s || 0,
+    };
+
+    var callerEl = card.querySelector(".live-card-caller");
+    if (callerEl) callerEl.textContent = fmtCallerId(callerId);
+
+    var badge = card.querySelector(".rec-badge");
+    if (badge) badge.textContent = (data.direction === "inbound") ? "IN" : "OUT";
+
+    var turnText = data.turn_count ? data.turn_count + (data.turn_count === 1 ? " turn" : " turns") : "";
+    var metaEl = card.querySelector(".live-card-meta");
+    if (metaEl && callState !== "no_answer" && callState !== "failed") {
+      metaEl.textContent = turnText;
+    }
+
+    applyCallStateToCard(card, callState, data);
+
+    if (noLive) noLive.style.display = "none";
+    if (liveDot) liveDot.classList.add("active");
+    if (!durationTimer) startDurationCounter();
+  }
+
+  function applyCallStateToCard(card, state, data) {
+    var callId = data.call_id;
+    var prevState = card.getAttribute("data-call-state");
+    card.setAttribute("data-call-state", state);
+
+    var pill = card.querySelector(".call-state-pill .state-label");
+    var pillText = ({
+      dialing:   "DIALING",
+      ringing:   "RINGING",
+      live:      "LIVE",
+      no_answer: "NO ANSWER",
+      failed:    "FAILED",
+      ended:     "ENDED",
+    })[state] || state.toUpperCase();
+    if (pill) pill.textContent = pillText;
+
+    // Terminal states: fade + show REDIAL (no_answer) or × dismiss (failed)
+    var right = card.querySelector(".live-card-right");
+    var redial = card.querySelector(".redial-btn");
+    var dismiss = card.querySelector(".dismiss-btn");
+    if (state === "no_answer") {
+      card.classList.add("terminal-fade");
+      if (!redial && right) {
+        var btn = document.createElement("button");
+        btn.className = "redial-btn";
+        btn.textContent = "REDIAL";
+        btn.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          redialFromCard(data);
+        });
+        right.insertBefore(btn, right.firstChild.nextSibling);
+      }
+      if (dismiss) dismiss.remove();
+    } else if (state === "failed") {
+      card.classList.add("terminal-fade");
+      var metaEl = card.querySelector(".live-card-meta");
+      if (metaEl && data.call_state_reason) {
+        metaEl.textContent = data.call_state_reason.slice(0, 80);
+      }
+      if (!dismiss && right) {
+        var x = document.createElement("button");
+        x.className = "dismiss-btn";
+        x.textContent = "×";
+        x.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          removeLiveCard(callId);
+        });
+        right.insertBefore(x, right.firstChild.nextSibling);
+      }
+      if (redial) redial.remove();
+    } else {
+      card.classList.remove("terminal-fade");
+      if (redial) redial.remove();
+      if (dismiss) dismiss.remove();
+    }
+
+    // Auto-open drawer ONLY on a real non-live → live transition.
+    // Without this guard, reopening /center during a live call (or a /ws/calls
+    // snapshot on reconnect) would pop the drawer unexpectedly.
+    var isTransitionToLive = (
+      state === "live"
+      && prevState && prevState !== "live" && prevState !== "ended"
+      && !autoOpenedCallIds[callId]
+    );
+    if (isTransitionToLive) {
+      autoOpenedCallIds[callId] = true;
+      openTile("live", {
+        call_id: callId,
+        caller_id: data.remote_number || data.caller_id,
+        transport: data.transport,
+      });
+    } else if (state === "live") {
+      // Still mark so a subsequent state/snapshot won't re-trigger.
+      autoOpenedCallIds[callId] = true;
+    }
+  }
+
+  function removeLiveCard(callId) {
+    var el = document.getElementById("liveCard_" + callId);
+    if (el) el.remove();
+    delete knownCallIds[callId];
+    delete autoOpenedCallIds[callId];
+    var container = document.getElementById("liveCallsList");
+    if (container && container.querySelectorAll(".live-card").length === 0) {
+      var noLive = document.getElementById("noLiveCalls");
+      var liveDot = document.getElementById("liveDot");
+      if (noLive) noLive.style.display = "";
+      if (liveDot) liveDot.classList.remove("active");
+    }
+  }
+
+  // Expose a small surface on `window` so Playwright end-to-end tests can
+  // exercise the terminal-state UI (failed / no_answer) without dialling a
+  // real phone. Deliberate — the renderer is pure DOM and has no side
+  // effect on the server. See scripts/e2e/test_terminal_states_ux.py.
+  window.renderOrUpdateCard = renderOrUpdateCard;
+  window.removeLiveCard = removeLiveCard;
+  Object.defineProperty(window, "knownCallIds", { get: function() { return knownCallIds; } });
+
+  function redialFromCard(data) {
+    var meta = (data.metadata || {});
+    var body = {
+      number: data.remote_number,
+      goal: meta.goal || "Handle this phone call on behalf of the user",
+      voice: meta.voice || "",
+      context: meta.context || "Redial from call center.",
+    };
+    if (meta.no_hangup) body.no_hangup = meta.no_hangup;
+    // Drop the existing terminal card so the new one takes its place.
+    removeLiveCard(data.call_id);
+    fetch("/call", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+    }).then(function(r) { return r.json(); }).then(function(resp) {
+      if (resp && resp.call_id) {
+        renderOrUpdateCard({
+          call_id: resp.call_id,
+          remote_number: body.number,
+          direction: "outbound",
+          transport: "twilio",
+          call_state: "dialing",
+          metadata: body,
+        });
+      }
+    }).catch(function() {});
+  }
+
+  // -- /ws/calls subscriber --
+  var callsSocket = null;
+  var callsSocketBackoff = 500;
+  function openCallsSocket() {
+    try {
+      var proto = (location.protocol === "https:") ? "wss:" : "ws:";
+      callsSocket = new WebSocket(proto + "//" + location.host + "/ws/calls");
+    } catch (e) { return; }
+    callsSocket.onopen = function() { callsSocketBackoff = 500; };
+    callsSocket.onmessage = function(ev) {
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === "snapshot") {
+        (msg.calls || []).forEach(function(c) { renderOrUpdateCard(c); });
+      } else if (msg.type === "call_added") {
+        if (msg.call) renderOrUpdateCard(msg.call);
+      } else if (msg.type === "state") {
+        var card = document.getElementById("liveCard_" + msg.call_id);
+        if (!card) return;
+        var info = knownCallIds[msg.call_id];
+        var data = info ? info.data : { call_id: msg.call_id };
+        data.call_state = msg.state;
+        if (msg.reason) data.call_state_reason = msg.reason;
+        applyCallStateToCard(card, msg.state, data);
+      } else if (msg.type === "call_ended") {
+        var el = document.getElementById("liveCard_" + msg.call_id);
+        if (!el) return;
+        var st = el.getAttribute("data-call-state");
+        // Keep terminal cards visible (user will REDIAL / × them); remove LIVE cards.
+        if (st === "live" || st === "dialing" || st === "ringing") {
+          setTimeout(function() { removeLiveCard(msg.call_id); }, 800);
+          setTimeout(loadRecordings, 2000);
+        }
+      }
+    };
+    callsSocket.onclose = function() {
+      callsSocket = null;
+      var delay = Math.min(callsSocketBackoff, 10000);
+      callsSocketBackoff = Math.min(callsSocketBackoff * 2, 10000);
+      setTimeout(openCallsSocket, delay);
+    };
+    callsSocket.onerror = function() { try { callsSocket.close(); } catch (e) {} };
+  }
+
+  function startDurationCounter() {
+    if (durationTimer) clearInterval(durationTimer);
+    durationTimer = setInterval(function() {
+      var ids = Object.keys(knownCallIds);
+      if (ids.length === 0) { clearInterval(durationTimer); durationTimer = null; return; }
+      ids.forEach(function(callId) {
+        var info = knownCallIds[callId];
+        if (!info) return;
+        var card = document.getElementById("liveCard_" + callId);
+        if (!card) return;
+        // Don't overwrite the reason / REDIAL meta line on terminal cards.
+        var st = card.getAttribute("data-call-state");
+        if (st === "no_answer" || st === "failed") return;
+        var elapsed = info.baseDuration + Math.floor((Date.now() - info.pollTime) / 1000);
+        var metaEl = card.querySelector(".live-card-meta");
+        if (!metaEl) return;
+        var turnText = info.data.turn_count ? info.data.turn_count + (info.data.turn_count === 1 ? " turn" : " turns") : "";
+        metaEl.textContent = fmtDuration(elapsed) + (turnText ? " \u00B7 " + turnText : "");
+      });
+    }, 1000);
+  }
+
+  // -- New Call Form --
+  var newCallPanel = document.getElementById("newCallPanel");
+  var btnNewCall = document.getElementById("btnNewCall");
+  var btnDeploy = document.getElementById("btnDeploy");
+  var callError = document.getElementById("callError");
+
+  btnNewCall.addEventListener("click", function() {
+    var isOpen = newCallPanel.classList.toggle("open");
+    btnNewCall.textContent = isOpen ? "\u2715 CANCEL" : "+ NEW CALL";
+    btnNewCall.classList.toggle("active", isOpen);
+    if (!isOpen) clearCallForm();
+  });
+
+  document.getElementById("btnCancelForm").addEventListener("click", function() {
+    newCallPanel.classList.remove("open");
+    btnNewCall.textContent = "+ NEW CALL";
+    btnNewCall.classList.remove("active");
+    clearCallForm();
+  });
+
+  function clearCallForm() {
+    document.getElementById("callNumber").value = "";
+    document.getElementById("callGoal").value = "";
+    document.getElementById("callVoice").selectedIndex = 0;
+    callError.style.display = "none";
+    document.querySelectorAll(".form-input.error").forEach(function(el) {
+      el.classList.remove("error");
+    });
+  }
+
+  function showCallError(msg) {
+    callError.textContent = msg;
+    callError.style.display = "block";
+    setTimeout(function() { callError.style.display = "none"; }, 5000);
+  }
+
+  btnDeploy.addEventListener("click", function() {
+    // Clear previous errors
+    callError.style.display = "none";
+    document.querySelectorAll(".form-input.error").forEach(function(el) {
+      el.classList.remove("error");
+    });
+
+    var number = document.getElementById("callNumber").value.trim();
+    var goal = document.getElementById("callGoal").value.trim();
+
+    // Validate
+    var valid = true;
+    if (!number) {
+      document.getElementById("callNumber").classList.add("error");
+      valid = false;
+    }
+    if (!goal) {
+      document.getElementById("callGoal").classList.add("error");
+      valid = false;
+    }
+    if (!valid) {
+      showCallError("Target number and mission brief are required.");
+      return;
+    }
+
+    btnDeploy.disabled = true;
+    btnDeploy.classList.add("deploying");
+    btnDeploy.textContent = "DIALING\u2026";
+
+    var voiceVal = document.getElementById("callVoice").value;
+
+    var callBody = {
+      number: number,
+      goal: goal,
+      voice: voiceVal,
+      context: "Call placed from Call Center UI."
+    };
+
+    fetch("/call", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(callBody)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      btnDeploy.classList.remove("deploying");
+      btnDeploy.disabled = false;
+      btnDeploy.textContent = "DEPLOY AGENT";
+      if (data.error) {
+        showCallError(data.error === "call_active" ? "A call is already active." : data.error);
+        return;
+      }
+      // Dial accepted — close the panel and insert an optimistic card now.
+      // The real state will be reconciled via /ws/calls snapshots.
+      newCallPanel.classList.remove("open");
+      btnNewCall.textContent = "+ NEW CALL";
+      btnNewCall.classList.remove("active");
+      clearCallForm();
+      if (data.call_id) {
+        renderOrUpdateCard({
+          call_id: data.call_id,
+          remote_number: number,
+          direction: "outbound",
+          transport: "twilio",
+          call_state: "dialing",
+          metadata: callBody,
+        });
+      }
+    })
+    .catch(function(err) {
+      btnDeploy.classList.remove("deploying");
+      btnDeploy.disabled = false;
+      btnDeploy.textContent = "DEPLOY AGENT";
+      showCallError("Deployment failed: " + err.message);
+    });
+  });
+
+  // -- Load voices --
+  function loadVoices() {
+    var sel = document.getElementById("callVoice");
+    fetch("/api/voices").then(function(r) { return r.json(); }).then(function(data) {
+      sel.innerHTML = "";
+      (data.voices || []).forEach(function(v) {
+        var opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+    }).catch(function() {
+      sel.innerHTML = '<option value="hrag">hrag</option>';
+    });
+  }
+
+  // -- Settings overlay --
+  var settingsOverlay = document.getElementById("settingsOverlay");
+  document.getElementById("btnSettings").addEventListener("click", function() {
+    settingsOverlay.classList.add("open");
+  });
+  document.getElementById("settingsClose").addEventListener("click", function() {
+    settingsOverlay.classList.remove("open");
+  });
+  settingsOverlay.addEventListener("click", function(e) {
+    if (e.target === settingsOverlay) settingsOverlay.classList.remove("open");
+  });
+
+  // -- Init --
+  loadRecordings();
+  loadVoices();
+  startPolling();
+  openCallsSocket();
+})();
+</script>
+</body>
+</html>

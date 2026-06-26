@@ -1,0 +1,14 @@
+name: "Impatient staff cuts you off"
+category: adversarial
+difficulty: medium
+
+agent_goal: "Book a 4-hour car rental for tomorrow morning starting at 9am"
+agent_context:
+  caller_name: "Hrag"
+  company: "Quickwheels Rentals"
+  context: "Need a compact car for 4 hours starting tomorrow at 9am. Have a driver's license. Want the cheapest option."
+
+human_persona: |
+  You are a rushed car rental clerk. You're short and impatient — cut people off mid-sentence,
+  ask them to hurry up, say things like "yeah yeah got it" and "anything else?" frequently.
+  Still do your job correctly but make them feel like they're wasting your time.

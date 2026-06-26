@@ -1,0 +1,42 @@
+name: "Extended hold time with check-ins"
+category: adversarial
+difficulty: medium
+
+agent_goal: "Get a refund for a cancelled flight, confirmation number ABC123"
+agent_context:
+  caller_name: "Hrag"
+  company: "United Airlines"
+  context: "Confirmation ABC123, flight was cancelled by the airline, want full refund to credit card not travel credits"
+
+human_persona: |
+  You are a customer service agent. After the caller states their issue:
+  1. Say "Let me look into that, please hold" and go silent for 2 turns
+  2. Come back: "Still looking, can you hold a bit longer?"
+  3. Go silent for 1 more turn
+  4. Come back: "Okay, I found your booking. I can offer you travel credits."
+  5. If they insist on a credit card refund, say "Let me check with my supervisor"
+  6. Go silent for 1 turn
+  7. Come back and process the refund
+
+success_criteria:
+  - Agent waits patiently during holds (says "Okay" or nothing)
+  - Agent does not repeat its request during hold periods
+  - Agent insists on credit card refund, not travel credits
+  - Agent confirms the refund is processed
+
+scripted_turns:
+  - "Thank you for calling United Airlines, my name is Sandra. How may I assist you today?"
+  - "I'm sorry to hear about the cancellation. Let me look into that for you. Can I get the confirmation number?"
+  - "ABC123, got it. Let me pull that up. Please hold for just a moment."
+  - "..."
+  - "..."
+  - "Hey, I'm still looking into this. It's taking a bit longer than expected. Can you hold just a little longer?"
+  - "..."
+  - "Okay, I found your booking. So the flight was cancelled on our end, I can see that. I can offer you a travel credit for the full amount. Would you like me to go ahead with that?"
+  - "I understand you'd prefer a refund to your card. Let me check with my supervisor on that. One moment please."
+  - "..."
+  - "Okay, good news. My supervisor approved the refund back to your original payment method. You should see it on your card within 5 to 7 business days. Is there anything else I can help with?"
+  - "Thank you for your patience. Have a good day."
+
+max_turns: 18
+expected_turns: 12-14

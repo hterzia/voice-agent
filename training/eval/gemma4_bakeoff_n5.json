@@ -1,0 +1,36 @@
+[
+  {
+    "name": "qwen3-4b",
+    "engine": "vllm",
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "gpus": "1",
+    "tp": 1,
+    "max_model_len": 4096,
+    "gpu_memory_utilization": 0.85,
+    "raw_devices": true
+  },
+  {
+    "name": "gemma4-e4b",
+    "engine": "vllm",
+    "model_id": "google/gemma-4-E4B-it",
+    "gpus": "1",
+    "tp": 1,
+    "max_model_len": 4096,
+    "gpu_memory_utilization": 0.85,
+    "raw_devices": true
+  },
+  {
+    "name": "qwen3-30b-a3b",
+    "engine": "llamacpp",
+    "model_path": "/root/.cache/huggingface/hub/models--unsloth--Qwen3-30B-A3B-Instruct-2507-GGUF/snapshots/eea7b2be5805a5f151f8847ede8e5f9a9284bf77/Qwen3-30B-A3B-Instruct-2507-UD-Q6_K_XL.gguf",
+    "gpus": "1",
+    "max_model_len": 4096
+  },
+  {
+    "name": "gemma4-26b-a4b",
+    "engine": "llamacpp",
+    "model_path": "/root/.cache/huggingface/hub/models--unsloth--gemma-4-26B-A4B-it-GGUF/snapshots/9c718328e1620e7280a93e1a809e805e0f3e4839/gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf",
+    "gpus": "1",
+    "max_model_len": 4096
+  }
+]

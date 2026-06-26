@@ -1,0 +1,20 @@
+{
+  "skill_name": "phone-call",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "hey can you call my dentist at +13135551234 and schedule a cleaning for me? im due for one. name is hrag, existing patient",
+      "expected_output": "Agent should check gateway health, then place a call with a specific goal about scheduling a cleaning, include caller_name=hrag and context about being an existing patient"
+    },
+    {
+      "id": 1,
+      "prompt": "call comcast and cancel my internet",
+      "expected_output": "Agent should ask for the phone number since only a company name was given, and potentially ask for account details before placing the call"
+    },
+    {
+      "id": 2,
+      "prompt": "i need to call +17345559876 — it's the city planning office. i want to find out if permit #2024-BLD-4421 has been approved yet, and if not, what's still needed. my name is hrag aghazarian and i'm the property owner at 1234 oak street",
+      "expected_output": "Agent should place a well-structured call with a clear goal about checking permit status, include all the context details (permit number, name, address)"
+    }
+  ]
+}

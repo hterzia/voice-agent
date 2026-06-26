@@ -1,0 +1,8 @@
+# Dev overrides — volume-mount source code for live iteration without rebuilds.
+# Prod: use `docker compose -f docker-compose.yml up` to ignore this file.
+services:
+  phone-gateway:
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./training:/app/training

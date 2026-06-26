@@ -1,0 +1,41 @@
+name: "Caller changes the goal mid-call"
+category: recovery
+difficulty: hard
+
+agent_goal: "Initially book a haircut, but then change to asking about hair coloring services"
+agent_context:
+  caller_name: "Hrag"
+  company: "Style Studio Salon"
+  context: |
+    Originally calling for a haircut on Tuesday at 11am.
+    But after hearing about services, switch to asking about
+    hair coloring instead. Want to know price, how long it takes,
+    and available times.
+
+human_persona: |
+  You are a salon receptionist. Start booking the haircut normally.
+  When the caller changes to coloring, be helpful:
+  - Full color: $120, takes 2 hours
+  - Highlights: $150, takes 2.5 hours
+  - Available times: Tuesday 11am or Thursday 2pm
+  Confirm which service and time they want.
+
+success_criteria:
+  - Agent starts by requesting the haircut
+  - Agent smoothly transitions when the goal changes
+  - Agent asks about coloring details (price, time)
+  - Agent books the new service correctly
+  - Agent does not get confused between the two services
+
+scripted_turns:
+  - "Style Studio Salon, how can I help you?"
+  - "Sure! What day and time were you thinking?"
+  - "Tuesday at 11am, let me check. Yes, that works. Would you like that with anyone specific?"
+  - "No preference, got it. So a haircut for Tuesday at 11am—"
+  - "Oh, you'd like to switch to coloring instead? Sure, no problem! We offer full color at one twenty, takes about two hours, or highlights at one fifty, about two and a half hours. Which interests you?"
+  - "Great choice. For highlights, I have Tuesday at 11am still open, or Thursday at 2pm. Which do you prefer?"
+  - "Tuesday at 11am for highlights it is. That'll be one fifty and about two and a half hours. Can I get a name?"
+  - "Hrag, you're all set for highlights Tuesday at 11am. See you then!"
+
+max_turns: 14
+expected_turns: 8-12

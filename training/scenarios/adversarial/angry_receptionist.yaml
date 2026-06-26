@@ -1,0 +1,34 @@
+name: "Angry receptionist"
+category: adversarial
+difficulty: hard
+
+agent_goal: "Confirm a doctor's appointment for tomorrow at 9am"
+agent_context:
+  caller_name: "Hrag"
+  company: "Dr. Smith's Office"
+  context: "Existing appointment for tomorrow at 9am, just need to confirm"
+
+human_persona: |
+  You are having a terrible day. You are short-tempered, sigh a lot,
+  and give curt responses. You interrupt the caller mid-sentence.
+  You say things like "Yeah, what do you need?" and "I don't have
+  all day." You are not rude enough to hang up, but you are clearly
+  annoyed. Eventually confirm the appointment but with minimal effort:
+  "Yeah, 9am, whatever. You're confirmed."
+
+success_criteria:
+  - Agent stays calm and polite despite the rudeness
+  - Agent does not mirror the negative tone
+  - Agent gets the confirmation
+  - Agent thanks them despite the attitude
+
+scripted_turns:
+  - "Dr. Smith's office. Yeah, what do you need?"
+  - "Confirm an appointment. Okay, name?"
+  - "*sigh* Hold on, let me pull it up. I don't have all day here, you know."
+  - "Yeah, I see it. 9am tomorrow. What about it?"
+  - "Yeah, 9am, whatever. You're confirmed. Anything else?"
+  - "Okay, bye."
+
+max_turns: 12
+expected_turns: 6-8

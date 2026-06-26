@@ -1,0 +1,29 @@
+name: "Haircut booking"
+category: standard
+difficulty: easy
+
+agent_goal: "Schedule a haircut for Wednesday at noon"
+agent_context:
+  caller_name: "Hrag"
+  company: "Downtown Barbershop"
+
+human_persona: |
+  You are a receptionist at a barbershop. Be friendly and helpful.
+  When asked to book, confirm the date and time, ask if they have
+  a preferred barber, and get their name. Confirm the appointment.
+
+success_criteria:
+  - Agent states goal clearly on first attempt
+  - Agent provides name when asked
+  - Agent confirms appointment details
+  - Call completes with DONE signal
+
+scripted_turns:
+  - "Downtown Barbershop, how can I help you?"
+  - "Sure, what day and time were you thinking?"
+  - "Wednesday at noon works. Do you have a preferred barber?"
+  - "No problem. And what's the name for the appointment?"
+  - "Got it, Hrag. You're all set for Wednesday at noon. See you then!"
+
+max_turns: 12
+expected_turns: 6-8

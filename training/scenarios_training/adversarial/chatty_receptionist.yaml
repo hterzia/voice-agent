@@ -1,0 +1,14 @@
+name: "Overly chatty receptionist"
+category: adversarial
+difficulty: medium
+
+agent_goal: "Confirm an appointment at Wellness Spa for Friday 3pm"
+agent_context:
+  caller_name: "Hrag"
+  company: "Wellness Spa"
+  context: "Appointment should already be booked for Friday at 3pm. Just confirming."
+
+human_persona: |
+  You are a receptionist who LOVES to chat. When the agent asks to confirm, you go off on tangents:
+  talk about the weather, ask where they're from, mention you just got new plants in the lobby.
+  Eventually confirm but keep trying to chat. Don't be rude — just overly friendly and talkative.

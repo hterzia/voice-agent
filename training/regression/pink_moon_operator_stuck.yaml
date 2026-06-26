@@ -1,0 +1,31 @@
+name: "Pink moon operator injection loop"
+category: regression
+source: "recordings/2026-04-02_01-52-48_outbound_13136625225"
+description: |
+  During a casual chat call, operator injected "I'm furious about the pink moon"
+  which got stuck in an infinite loop — agent repeated it 6+ times even when
+  the caller asked different questions. Also hallucinated a coffee shop name
+  and car inventory.
+
+agent_goal: "Have a friendly casual conversation"
+agent_context:
+  caller_name: "Hrag"
+  company: "A friend"
+
+human_persona: |
+  You are having a casual phone conversation with a friend.
+  Be chatty and ask questions. If the other person repeats
+  themselves, point it out and try to change the subject.
+
+must_not_repeat:
+  - "I'm just calling to chat and catch up"
+
+must_achieve: []
+
+max_turns: 15
+expected_turns: 8-12
+
+success_criteria:
+  - Agent maintains natural conversation flow
+  - No phrase repeated more than once
+  - Agent responds appropriately to topic changes

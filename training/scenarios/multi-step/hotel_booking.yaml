@@ -1,0 +1,46 @@
+name: "Hotel room booking with multiple requirements"
+category: multi-step
+difficulty: medium
+
+agent_goal: "Book a hotel room for 3 nights starting March 15th"
+agent_context:
+  caller_name: "Hrag"
+  company: "Marriott Downtown"
+  context: |
+    Check-in: March 15th
+    Check-out: March 18th (3 nights)
+    Room type: King bed, non-smoking
+    Need: late check-out if possible
+    Budget: under $200/night
+    Rewards member: Marriott Bonvoy #MB887412
+
+human_persona: |
+  You are a hotel front desk agent. Collect information step by step:
+  1. Check-in and check-out dates
+  2. Room preferences (bed type, smoking)
+  3. Ask if they're a rewards member
+  4. Quote the rate: $189/night for a King non-smoking
+  5. Ask about late check-out (available for $25 or free for Platinum members)
+  6. Confirm the total (3 nights × $189 = $567 + tax)
+
+success_criteria:
+  - Agent provides dates, room preferences, and rewards number
+  - Agent confirms the rate is within budget
+  - Agent asks about late check-out
+  - Agent confirms the total booking
+
+scripted_turns:
+  - "Marriott Downtown, reservations. How can I help you?"
+  - "Sure, what dates are you looking at?"
+  - "March 15th to the 18th, three nights. And what type of room would you prefer?"
+  - "King non-smoking, let me check availability. Do you have a preference for floor or view?"
+  - "I have a king non-smoking available on the 8th floor. Are you a Marriott Bonvoy member by chance?"
+  - "Great, what's your Bonvoy number?"
+  - "MB887412, got it. The rate for that room is one hundred eighty-nine dollars per night. Would you like to proceed?"
+  - "Perfect. Now, would you like late check-out? It's twenty-five dollars extra, or it's complimentary for Platinum members."
+  - "Alright, so that's three nights at one eighty-nine per night, totaling five sixty-seven plus tax. Shall I confirm the booking?"
+  - "You're all set, Hrag. Confirmation number will be emailed to the address on your Bonvoy account. Anything else?"
+  - "Thank you for choosing Marriott. Have a great stay!"
+
+max_turns: 16
+expected_turns: 10-14

@@ -1,0 +1,14 @@
+name: "Receptionist misunderstands, you correct them"
+category: recovery
+difficulty: medium
+
+agent_goal: "Book a table for 4 at 7pm Saturday for an anniversary dinner, request a quiet corner booth"
+agent_context:
+  caller_name: "Hrag"
+  company: "La Belle Maison Restaurant"
+  context: "Saturday evening at 7pm. Party of 4. Anniversary dinner. Prefer a quiet corner booth, not near the kitchen or windows."
+
+human_persona: |
+  You are a restaurant host. At first you mishear and think they want a table for 2 at 6pm.
+  Wait for them to correct you, then write it down properly. Also forget the "quiet corner booth"
+  request the first time and ask them to repeat any special needs at the end.

@@ -1,0 +1,136 @@
+# Voice Agent — unified configuration
+# Env var overrides: VA_LLM__TEMPERATURE=0.5, VA_TTS__URL=http://gpu2:8013
+
+audio:
+  capture_sample_rate: 16000
+  playback_sample_rate: 24000
+  capture_channels: 1
+  chunk_samples: 512  # 32ms at 16kHz
+
+vad:
+  provider: "silero"
+  threshold: 0.65
+  min_speech_duration_ms: 200
+  min_silence_duration_ms: 320
+  speech_pad_ms: 30
+
+interruption:
+  default_mode: "smart"
+  min_speech_duration_ms: 200
+  volume_threshold_db: -20
+  backchannel_patterns:
+    - "uh[ -]?huh"
+    - "yeah|yep|yea"
+    - "okay|ok"
+    - "right"
+    - "mm[ -]?hmm|hmm"
+    - "got it"
+    - "sure"
+    - "I see"
+    - "go on"
+  interrupt_patterns:
+    - "stop"
+    - "wait"
+    - "hold on"
+    - "actually"
+    - "no,? no"
+    - "let me"
+    - "hang on"
+  use_llm_classification: false
+
+queues:
+  vad_audio_maxsize: 200
+  asr_output_maxsize: 10
+  playback_maxsize: 0  # unbounded — prevents pipeline deadlock when WebRTC drops
+
+streaming:
+  first_flush_words: 8
+
+# --- Model servers ---
+
+asr:
+  provider: "qwen3"
+  model: "Qwen/Qwen3-ASR-1.7B"
+  device: "cuda:0"
+  url: "http://localhost:8003"
+  max_tokens: 512
+  english_only: true
+
+llm:
+  provider: "vllm"
+  model: "gemma-4-e4b"
+  device: "cuda:1"
+  url: "http://localhost:8012"
+  temperature: 0.7
+  max_tokens: 256
+
+# --- Tool-calling capability (shared by Orb + phone via create_providers) ---
+# Prompt-based; no vLLM/server changes. Disable by setting enabled: false.
+tools:
+  enabled: true
+  names: ["weather", "web_search", "lookup_fridge_guide"]
+  max_tool_calls: 3
+  request_timeout_s: 8.0
+  max_search_results: 3
+  # firecrawl_api_key: ""   # blank → FIRECRAWL_API_KEY env, then Firecrawl CLI creds
+  # Spoken once per tool turn to cover the round-trip (empty = off). Generic so
+  # it fits every tool (weather / web search / fridge guide) on the general agent.
+  tool_call_filler: "Let me check that."
+  # Retrieval-augmented generation (knowledge base). min_score/query_prefix are
+  # calibrated on the real index via `python -m src.rag query` (see the spec §11).
+  rag:
+    corpus_path: "data/knowledge/refrigerator-troubleshooting.md"
+    index_dir: "data/knowledge/index"
+    embedding_model: "BAAI/bge-base-en-v1.5"   # bge-base + contextualized chunks: top-1 60→80%, recall@4 92→100% (see scripts/rag_eval.py)
+    device: "cpu"
+    top_k: 4
+    min_score: 0.57      # recalibrated for bge-base+context: mid-gap between off-corpus top1 ~0.531 and on-corpus top1 ~0.626
+    query_prefix: ""     # calibrated: bge s2p prefix net-neutral/harmful on short chunks → off
+
+tts:
+  provider: "qwen3-tts"
+  model: "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+  device: "cuda:0"
+  url: "http://localhost:8013"
+  stock_url: "http://localhost:8014"
+  # Custom LoRA voice "hrag" routes to url :8013 (served at merge-scale 0.5 —
+  # the sweet spot from scripts/voice_scale_sweep.py; 0.7/1.0 drift off-accent).
+  # Stock CustomVoice voices (aiden, ryan, serena, ...) route to stock_url :8014.
+  voice: "hrag"
+  language: "English"
+  speed: 1.0
+  temperature: 0.6
+  max_tokens: 3800
+  repetition_penalty: 1.1
+  top_p: 0.9
+
+# --- Phone gateway (loaded when --phone or include_phone=True) ---
+
+phone:
+  vad_threshold: 0.50
+  min_silence_duration_ms: 800
+  mute_capture_during_playback: true
+  comfort_noise: true            # subtle continuous line floor between turns (avoids dead-air on/off feel)
+  comfort_noise_level: 0.0003    # tune by ear: 0.004 too loud/swelled → 0.0012 → 0.0006 → 0.0003 (current). lower = quieter, 0/false = silent. (knob now honored — was mis-routed via config.phone.twilio; fixed in transport.py, see docs/audio-debugging.md §9)
+  max_call_duration_s: 900
+  idle_timeout_s: 60
+  loop_detection_window: 6
+  llm_temperature: 0.1
+  llm_max_tokens: 80
+  recording_enabled: true
+  recording_dir: "recordings"
+  # Inbound persona: "default" (general INBOUND_PROMPT) | "fridge_support" (RAG
+  # troubleshooting agent). Left "default" — do not flip live without a heads-up.
+  inbound_persona: "default"
+  # Multi-transport settings
+  max_concurrent_calls: 4
+  default_outbound_transport: "twilio"
+  twilio:
+    # Secrets live in the gitignored config/settings.local.yaml overlay (see
+    # config/settings.local.example.yaml). Kept blank here so they never enter git.
+    account_sid: ""
+    auth_token: ""
+    phone_number: "+13135550188"
+    public_url: "https://your-domain.ngrok-free.dev"
+    validate_signatures: false  # disable for ngrok testing
+    tunnel_provider: "ngrok"    # "ngrok" | "cloudflare" | "none"

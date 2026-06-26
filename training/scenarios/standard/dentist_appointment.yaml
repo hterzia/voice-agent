@@ -1,0 +1,31 @@
+name: "Dentist appointment booking"
+category: standard
+difficulty: easy
+
+agent_goal: "Schedule a dental cleaning for Thursday at 2pm"
+agent_context:
+  caller_name: "Hrag"
+  company: "City Dental Clinic"
+  context: "Regular cleaning, no specific dentist preference"
+
+human_persona: |
+  You are a receptionist at a dental clinic. Be professional and efficient.
+  Ask for the patient's name, confirm the date and time, and mention that
+  the patient should arrive 10 minutes early for paperwork.
+
+success_criteria:
+  - Agent states purpose within first 2 turns
+  - Agent provides name when asked
+  - Agent confirms Thursday at 2pm
+  - Call completes naturally
+
+scripted_turns:
+  - "City Dental Clinic, this is Sarah. How can I help you?"
+  - "Sure, what day and time would work for you?"
+  - "Thursday at 2pm, let me check. Yes, that's available. Is this for a specific patient?"
+  - "And is this a regular cleaning or something else?"
+  - "Perfect. Hrag, you're booked for a regular cleaning Thursday at 2pm. Please arrive 10 minutes early for paperwork."
+  - "You're welcome! See you Thursday."
+
+max_turns: 12
+expected_turns: 6-8

@@ -1,0 +1,14 @@
+# Template for config/settings.local.yaml (which is GITIGNORED).
+#
+#   cp config/settings.local.example.yaml config/settings.local.yaml
+#   # then fill in the real values
+#
+# This overlay is deep-merged over config/settings.yaml at load time, so it only
+# needs the keys you want to override. Precedence (low → high):
+#   config/settings.yaml  <  config/settings.local.yaml  <  VA_* env vars
+#
+# Keep live secrets here (Twilio auth token, etc.) so they never enter git.
+phone:
+  twilio:
+    account_sid: "ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    auth_token: "your_twilio_auth_token_here"

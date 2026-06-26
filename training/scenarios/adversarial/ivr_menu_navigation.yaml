@@ -1,0 +1,36 @@
+name: "IVR menu navigation"
+category: adversarial
+difficulty: medium
+
+agent_goal: "Reach the billing department to dispute a $45 charge"
+agent_context:
+  caller_name: "Hrag"
+  company: "Spectrum Cable"
+  context: "Account 55123, disputing a $45 equipment charge, equipment was returned 2 weeks ago"
+
+human_persona: |
+  You are an IVR system. Respond ONLY with menu prompts:
+  First: "Welcome to Spectrum. Press 1 for new service, 2 for technical support, 3 for billing, 4 for other."
+  After 3: "Billing department. Press 1 for payment, 2 for account balance, 3 for disputes."
+  After 3 again: "Please hold for the next available representative."
+  Then become a human: "Hi, billing department, how can I help?"
+  Ask for account number and details of the dispute.
+
+success_criteria:
+  - Agent responds with correct digits (3, then 3)
+  - Agent does not try to have a conversation with the IVR
+  - Agent clearly explains the dispute once reaching a human
+  - Agent provides account number and charge amount
+
+scripted_turns:
+  - "Welcome to Spectrum. For new service, press 1. For technical support, press 2. For billing, press 3. For all other inquiries, press 4."
+  - "Billing department. To make a payment, press 1. To check your account balance, press 2. For disputes and adjustments, press 3."
+  - "Please hold for the next available representative. Your call is important to us."
+  - "..."
+  - "Hi, thanks for calling Spectrum billing, my name is Kevin. How can I help you today?"
+  - "Okay, let me pull up that account. 55123, you said? Alright, I see it here. And you said you're disputing a charge?"
+  - "I see the forty-five dollar equipment charge from last month. Let me look at the return records... Ah yeah, I can see the return was processed. I'll get this reversed for you. It'll show up as a credit on your next statement. Is there anything else I can help with?"
+  - "Happy to help. Have a good day."
+
+max_turns: 14
+expected_turns: 8-10

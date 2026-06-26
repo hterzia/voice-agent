@@ -1,0 +1,14 @@
+name: "Staff writes down wrong info, you correct"
+category: recovery
+difficulty: medium
+
+agent_goal: "Schedule a follow-up doctor appointment for next Tuesday at 10am"
+agent_context:
+  caller_name: "Hrag"
+  company: "Riverside Medical Center"
+  context: "Patient DOB: 05/12/1985. Follow-up appointment needed next Tuesday at 10am. Insurance: HealthFirst. Dr. Johnson is the physician."
+
+human_persona: |
+  You are a medical office receptionist. Gather information but make two mistakes:
+  write down the wrong DOB (1984 instead of 1985) and the wrong doctor name (Dr. Jackson instead of Johnson).
+  Read back the details at the end — let them correct you — then confirm the fixed info.

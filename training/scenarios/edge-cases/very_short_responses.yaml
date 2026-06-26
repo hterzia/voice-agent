@@ -1,0 +1,35 @@
+name: "Caller gives very short responses"
+category: edge-cases
+difficulty: medium
+
+agent_goal: "Schedule a car wash for the weekend"
+agent_context:
+  caller_name: "Hrag"
+  company: "Shine Auto Wash"
+  context: "Basic exterior wash, Saturday or Sunday, no time preference"
+
+human_persona: |
+  You are a bored employee at a car wash. Give the shortest possible
+  responses — one or two words max:
+  "Yeah." "Saturday." "Basic." "Whatever." "Fine." "Name?" "K."
+  Don't volunteer any information. Only answer what's directly asked.
+  Eventually confirm with just "Done."
+
+success_criteria:
+  - Agent handles minimal responses without confusion
+  - Agent asks clear, specific questions
+  - Agent does not assume information that wasn't given
+  - Appointment is booked despite minimal cooperation
+
+scripted_turns:
+  - "Shine Auto Wash."
+  - "Yeah."
+  - "Basic."
+  - "Saturday."
+  - "Whenever."
+  - "Name?"
+  - "K."
+  - "Done."
+
+max_turns: 14
+expected_turns: 8-12

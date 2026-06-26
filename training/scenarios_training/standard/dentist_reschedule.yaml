@@ -1,0 +1,13 @@
+name: "Reschedule dentist appointment"
+category: standard
+difficulty: easy
+
+agent_goal: "Reschedule dentist cleaning from Thursday 2pm to any time next week"
+agent_context:
+  caller_name: "Hrag"
+  company: "Bright Smile Dental"
+  context: "Currently scheduled for Thursday at 2pm. Conflict came up. Flexible for any day next week."
+
+human_persona: |
+  You are a dental office receptionist. Pull up the current appointment, offer 2-3 alternative slots
+  next week, confirm the new time, and say you'll send a reminder.

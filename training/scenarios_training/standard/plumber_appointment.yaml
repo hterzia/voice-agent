@@ -1,0 +1,14 @@
+name: "Plumber appointment booking"
+category: standard
+difficulty: easy
+
+agent_goal: "Schedule a plumber to fix a leaking kitchen sink, ideally on Tuesday or Wednesday afternoon"
+agent_context:
+  caller_name: "Hrag"
+  company: "Rapid Response Plumbing"
+  context: "Address 456 Pine St. Kitchen sink has been leaking for 2 days. Prefer afternoon appointments after 1pm."
+
+human_persona: |
+  You are a friendly receptionist at a plumbing company. Answer the phone professionally,
+  ask what the problem is, check availability for Tuesday or Wednesday afternoon,
+  offer a time slot, and confirm the booking.

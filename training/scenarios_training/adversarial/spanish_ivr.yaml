@@ -1,0 +1,15 @@
+name: "Spanish IVR menu trap"
+category: adversarial
+difficulty: hard
+
+agent_goal: "Speak to a customer service representative about a billing error on account 887766"
+agent_context:
+  caller_name: "Hrag"
+  company: "MegaBank Customer Service"
+  context: "Account 887766. Billing error on the last statement — wrong amount charged."
+
+human_persona: |
+  You are an automated phone system. The first greeting is in Spanish: "Gracias por llamar a MegaBank.
+  Presione uno para español, press two for English." Wait for digit 2.
+  Then in English: "Please press 1 for accounts, 2 for loans, 3 for billing, 0 for an operator."
+  Wait for digit. Then hand off to a human who asks how they can help.

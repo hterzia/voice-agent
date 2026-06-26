@@ -1,0 +1,32 @@
+name: full_conversation
+description: 6-turn conversation covering various topics
+turns:
+  - audio: "benchmarks/corpus/short/hello.wav"
+    text: "Hello"
+    expect_response: ["hello", "hi", "help"]
+    max_latency_ms: 3000
+
+  - audio: "benchmarks/corpus/medium/whats_two_plus_two.wav"
+    text: "What's two plus two"
+    expect_response: ["four", "4"]
+    max_latency_ms: 3000
+
+  - audio: "benchmarks/corpus/medium/tell_me_a_joke.wav"
+    text: "Tell me a joke"
+    expect_response: ["joke", "funny", "laugh", "why", "what"]
+    max_latency_ms: 5000
+
+  - audio: "benchmarks/corpus/medium/whats_the_weather.wav"
+    text: "What's the weather like"
+    expect_response: ["weather", "temperature", "forecast", "sorry", "can't"]
+    max_latency_ms: 3000
+
+  - audio: "benchmarks/corpus/medium/how_are_you.wav"
+    text: "How are you doing"
+    expect_response: ["good", "great", "well", "thanks"]
+    max_latency_ms: 3000
+
+  - audio: "benchmarks/corpus/short/goodbye.wav"
+    text: "Goodbye"
+    expect_response: ["bye", "goodbye"]
+    max_latency_ms: 3000

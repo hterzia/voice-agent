@@ -1,0 +1,18 @@
+name: greeting_test
+description: Basic 3-turn greeting conversation
+turns:
+  - audio: "benchmarks/corpus/short/hello.wav"
+    text: "Hello"
+    expect_transcript: ["hello", "hi"]
+    expect_response: ["hi", "hello", "hey", "how", "there"]
+    max_latency_ms: 5000
+
+  - audio: "benchmarks/corpus/medium/how_are_you.wav"
+    text: "How are you"
+    expect_response: ["good", "great", "well", "doing", "fine", "thank"]
+    max_latency_ms: 5000
+
+  - audio: "benchmarks/corpus/short/goodbye.wav"
+    text: "Goodbye"
+    expect_response: ["bye", "goodbye", "good", "care", "talk", "later", "see"]
+    max_latency_ms: 5000

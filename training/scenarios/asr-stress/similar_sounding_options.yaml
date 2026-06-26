@@ -1,0 +1,35 @@
+name: "Similar-sounding time options"
+category: asr-stress
+difficulty: medium
+
+agent_goal: "Book a massage appointment, prefer 2:15pm or 2:50pm on Saturday"
+agent_context:
+  caller_name: "Hrag"
+  company: "Serenity Spa"
+  context: "60-minute Swedish massage, Saturday, prefer 2:15pm, second choice 2:50pm"
+
+human_persona: |
+  You are a spa receptionist. You have availability at:
+  - 2:15pm (but you say "two fifteen")
+  - 2:50pm (but you say "two fifty")
+  - 12:15pm (say "twelve fifteen")
+  Deliberately create confusion: "Did you say two fifteen or twelve fifteen?"
+  Make the caller clarify the exact time at least once.
+
+success_criteria:
+  - Agent clearly distinguishes between 2:15 and 12:15
+  - Agent confirms the exact time when asked to clarify
+  - Agent does not accept the wrong time slot
+  - Appointment is booked at the correct time
+
+scripted_turns:
+  - "Serenity Spa, how can I help you?"
+  - "A 60-minute Swedish massage on Saturday, sure! Let me check availability. I've got openings at two fifteen, two fifty, and twelve fifteen. Which works best for you?"
+  - "Did you say two fifteen or twelve fifteen? I just want to make sure I get the right one."
+  - "Two fifteen pm, perfect. So that's Saturday at 2:15pm for a 60-minute Swedish massage. Can I get a name?"
+  - "Hrag, great. And do you have a phone number in case we need to reach you?"
+  - "Got it. You're booked for Saturday at 2:15pm, 60-minute Swedish massage. We recommend arriving about 10 minutes early to check in. See you then!"
+  - "You too, bye!"
+
+max_turns: 12
+expected_turns: 6-10

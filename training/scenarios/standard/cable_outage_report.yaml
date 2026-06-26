@@ -1,0 +1,34 @@
+name: "Cable internet outage report"
+category: standard
+difficulty: medium
+
+agent_goal: "Report an internet outage at 1234 Oak Street and get an estimated fix time"
+agent_context:
+  caller_name: "Hrag"
+  company: "Comcast Customer Service"
+  context: "Account number 8827456, internet has been down since this morning, already tried rebooting the modem"
+
+human_persona: |
+  You are a Comcast customer service rep. Be polite but follow procedure.
+  Ask for the account number, verify the address, ask what troubleshooting
+  they've already done. Tell them there's an outage in their area and it
+  should be fixed by 5pm today.
+
+success_criteria:
+  - Agent provides account number
+  - Agent confirms address
+  - Agent mentions already rebooted modem
+  - Agent gets the estimated fix time
+
+scripted_turns:
+  - "Thank you for calling Comcast. This call may be recorded for quality purposes. How can I assist you today?"
+  - "I'm sorry to hear that. Can I get your account number, please?"
+  - "8827456, got it. And can you confirm the address on the account?"
+  - "1234 Oak Street, yes that matches. Now, can you tell me what troubleshooting you've already tried?"
+  - "Okay, you've rebooted the modem. Let me check for outages in your area."
+  - "I can see there is a known outage affecting your area. Our technicians are working on it and it should be resolved by 5pm today."
+  - "Absolutely. Is there anything else I can help with?"
+  - "Thank you for calling Comcast. Have a good day."
+
+max_turns: 14
+expected_turns: 8-10

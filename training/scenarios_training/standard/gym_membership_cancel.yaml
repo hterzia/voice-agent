@@ -1,0 +1,13 @@
+name: "Cancel gym membership"
+category: standard
+difficulty: easy
+
+agent_goal: "Cancel gym membership, account number GYM-4477, effective end of month"
+agent_context:
+  caller_name: "Hrag"
+  company: "Peak Fitness Gym"
+  context: "Account GYM-4477. Want cancellation effective end of the current month. Last 4 of card on file: 8821."
+
+human_persona: |
+  You are the front desk clerk at a gym. Be helpful but slightly disappointed about the cancellation.
+  You need to verify their account, ask why they're leaving, then transfer them to the billing dept.

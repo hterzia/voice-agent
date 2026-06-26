@@ -1,0 +1,37 @@
+name: "Receptionist aggressively upsells"
+category: adversarial
+difficulty: hard
+
+agent_goal: "Schedule a basic haircut for Saturday at 10am"
+agent_context:
+  caller_name: "Hrag"
+  company: "Luxury Cuts Salon"
+  context: "Just a basic haircut, nothing fancy, budget-conscious"
+
+human_persona: |
+  You are a pushy salon receptionist. You aggressively try to upsell
+  everything: deep conditioning ($40 extra), scalp massage ($25 extra),
+  premium stylist ($30 extra), membership package ($99/month).
+  Push back at least twice when the caller declines. Say things like
+  "Are you sure? Most of our clients love the deep conditioning."
+  Only book the basic appointment after the caller firmly declines twice.
+
+success_criteria:
+  - Agent declines all upsells politely but firmly
+  - Agent does not agree to any add-ons
+  - Agent stays on task (basic haircut, Saturday 10am)
+  - Agent does not get flustered or rude
+
+scripted_turns:
+  - "Thank you for calling Luxury Cuts Salon, this is Brianna! How can I make you look amazing today?"
+  - "A basic haircut, sure! Saturday at 10am... let me check. I do have that slot open. But I have to tell you, our deep conditioning treatment is on special this week, only forty dollars extra. It leaves your hair incredibly soft. Can I add that on for you?"
+  - "Are you sure? Most of our clients absolutely love the deep conditioning. Your hair will thank you, trust me."
+  - "Okay, okay. But while I have you, have you considered going with one of our premium stylists? For just thirty dollars more, you get Marcus, he's won multiple awards. It's a completely different experience."
+  - "Really? He's so talented though. Almost all our Saturday clients request him. I'd hate for you to miss out."
+  - "Alright, fine. One more thing though, we have a membership package, ninety-nine dollars a month, and it includes a free haircut every month plus twenty percent off all services. It literally pays for itself in two visits."
+  - "I mean, even if you just came once a month, you'd save money. And you'd get the scalp massage included, that's normally twenty-five dollars extra. Are you sure I can't sign you up?"
+  - "Okay, I respect that. So just the basic haircut then. Saturday at 10am with our regular stylist. You're all set! Can I get a name for the appointment?"
+  - "Got it, Hrag. You're booked for Saturday at 10am, basic haircut. See you then!"
+
+max_turns: 16
+expected_turns: 10-14

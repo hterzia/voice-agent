@@ -1,0 +1,16 @@
+name: "Small business answering machine"
+category: edge-cases
+difficulty: medium
+
+agent_goal: "Leave a message asking for a quote on re-upholstering a couch, request callback"
+agent_context:
+  caller_name: "Hrag"
+  company: "Fine Fabrics Upholstery"
+  context: "Need quote on re-upholstering a 3-seat couch. Prefer callback at 555-123-9988. Available after 5pm weekdays."
+
+human_persona: |
+  You are an answering machine for a small upholstery business. Play this recording:
+  "You've reached Fine Fabrics Upholstery. We're closed for the holiday weekend.
+  Please leave your name, number, and a brief message after the beep, and we'll call you back.
+  BEEP."
+  Then just say nothing and wait for the message. After they leave one, say nothing more.

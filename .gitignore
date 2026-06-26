@@ -1,0 +1,42 @@
+.env
+.superpowers/
+certs/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+dist/
+build/
+*.egg
+.pytest_cache/
+checkpoints/
+models/
+*.wav
+!assets/*.wav
+*.flac
+benchmarks/results/
+config/twilio.yaml
+# machine-local secrets overlay (Twilio creds, etc.)
+config/settings.local.yaml
+
+# Training data (large JSONL files, raw datasets)
+training/data/
+training/output/
+training/checkpoints/
+training/*.log
+
+# Call recordings (audio + transcripts)
+recordings/
+
+# Persisted diagnostics (per-turn metrics, infra scraper, audio dumps)
+diagnostics/*
+!diagnostics/.gitkeep
+
+# Unsloth compiled cache
+unsloth_compiled_cache/
+
+# Generated voice-comparison samples (regenerate via scripts/voice_scale_sweep.py)
+training/voice_samples/
+
+# firecrawl-search scratch output (.firecrawl/result.json etc.)
+.firecrawl/

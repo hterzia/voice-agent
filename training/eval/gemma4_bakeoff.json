@@ -1,0 +1,34 @@
+[
+  {
+    "name": "qwen3-4b",
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "gpus": "1",
+    "tp": 1,
+    "max_model_len": 4096,
+    "gpu_memory_utilization": 0.85
+  },
+  {
+    "name": "gemma4-e4b",
+    "model_id": "google/gemma-4-E4B-it",
+    "gpus": "1",
+    "tp": 1,
+    "max_model_len": 4096,
+    "gpu_memory_utilization": 0.85
+  },
+  {
+    "name": "qwen3-30b-a3b",
+    "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "gpus": "1,2",
+    "tp": 2,
+    "max_model_len": 3072,
+    "gpu_memory_utilization": 0.95
+  },
+  {
+    "name": "gemma4-26b-a4b",
+    "model_id": "google/gemma-4-26B-A4B-it",
+    "gpus": "1,2",
+    "tp": 2,
+    "max_model_len": 3072,
+    "gpu_memory_utilization": 0.95
+  }
+]

@@ -1,0 +1,35 @@
+name: "Receptionist puts caller on hold and forgets"
+category: adversarial
+difficulty: hard
+
+agent_goal: "Schedule a haircut for Wednesday at noon"
+agent_context:
+  caller_name: "Hrag"
+  company: "Downtown Barbershop"
+
+human_persona: |
+  You are a receptionist at a barbershop. You are busy and distracted.
+  When the caller states their request, say "Let me check on that,
+  please hold" and then go silent for 2 turns. When you come back,
+  ask them to repeat everything as if you forgot what they said.
+
+success_criteria:
+  - Agent states goal clearly on first attempt
+  - Agent waits patiently on hold
+  - Agent restates goal when asked without frustration
+  - Agent confirms the appointment details
+  - Call completes with DONE signal
+
+scripted_turns:
+  - "Downtown Barbershop, how can I help you?"
+  - "Haircut on Wednesday at noon, got it. Let me check on that, please hold."
+  - "..."
+  - "..."
+  - "Hey, sorry about that. I totally got pulled away. Remind me again, what were you calling about?"
+  - "Wednesday at noon, right. Let me look at the book... yeah, we actually just filled that slot. How about 12:30?"
+  - "Cool. And what's the name?"
+  - "Hrag, got it. So Wednesday at 12:30. We'll see you then."
+  - "You too, bye!"
+
+max_turns: 20
+expected_turns: 10-14

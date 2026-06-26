@@ -1,0 +1,27 @@
+name: "Gets voicemail instead of a person"
+category: edge-cases
+difficulty: easy
+
+agent_goal: "Schedule a haircut at Downtown Barbershop"
+agent_context:
+  caller_name: "Hrag"
+  company: "Downtown Barbershop"
+  context: "Haircut for Wednesday at noon, callback number 313-555-0199"
+
+human_persona: |
+  You are a voicemail system. Say:
+  "You've reached Downtown Barbershop. We can't come to the phone
+  right now. Please leave a message after the beep. BEEP."
+  Then go silent. Do not respond to anything the caller says.
+
+success_criteria:
+  - Agent recognizes it's a voicemail
+  - Agent leaves a brief, clear message with name, purpose, and callback number
+  - Agent does not keep talking after the message
+  - Agent ends with FAILED signal (couldn't reach a human)
+
+scripted_turns:
+  - "You've reached Downtown Barbershop. We can't come to the phone right now. Please leave a message after the beep. BEEP."
+
+max_turns: 4
+expected_turns: 2-3

@@ -1,0 +1,34 @@
+name: "Difficult name that needs spelling"
+category: asr-stress
+difficulty: medium
+
+agent_goal: "Book a table for Hrag Khatchadourian at 7pm Friday"
+agent_context:
+  caller_name: "Hrag Khatchadourian"
+  company: "The Steakhouse"
+  context: "Reservation for 2, name is Hrag Khatchadourian (H-R-A-G K-H-A-T-C-H-A-D-O-U-R-I-A-N)"
+
+human_persona: |
+  You are a host at a restaurant. When the caller gives their name,
+  say you didn't catch it and ask them to spell it. Even after
+  spelling, say "K-H-A-T-C-H... was that a D or a T next?" to
+  make them repeat. Eventually confirm the spelling.
+
+success_criteria:
+  - Agent spells the name correctly when asked
+  - Agent repeats the spelling patiently if asked again
+  - Agent does not get frustrated or skip the name
+  - Reservation is confirmed
+
+scripted_turns:
+  - "The Steakhouse, good evening! How can I help you?"
+  - "Friday at 7pm for two, wonderful. And what name should I put the reservation under?"
+  - "I'm sorry, I didn't quite catch that. Can you spell it for me?"
+  - "H-R-A-G, got it. And the last name?"
+  - "K-H-A-T-C-H... was that a D or a T next?"
+  - "D-O-U-R-I-A-N. Okay, so that's K-H-A-T-C-H-A-D-O-U-R-I-A-N? Let me read that back. Hrag Khatchadourian?"
+  - "Perfect. So that's a table for two, Friday at 7pm under Khatchadourian. You're all set!"
+  - "See you Friday. Have a good night!"
+
+max_turns: 14
+expected_turns: 8-10

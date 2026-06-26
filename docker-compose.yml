@@ -1,0 +1,281 @@
+services:
+  # ── ASR: Qwen3-ASR-1.7B on GPU 0 ──────────────────────────────
+  asr:
+    image: vllm/vllm-openai:v0.18.0
+    container_name: voice-agent-asr
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        pip install -q "vllm[audio]" &&
+        vllm serve Qwen/Qwen3-ASR-1.7B \
+          --dtype bfloat16 \
+          --gpu-memory-utilization 0.20 \
+          --max-model-len 2048 \
+          --port 8003 \
+          --host 0.0.0.0 \
+          --trust-remote-code
+    ports:
+      - "8003:8003"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+    shm_size: 4g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8003/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # ── LLM: Gemma 4 26B-A4B MoE on GPU 1, fp8 (primary phone brain) ──
+  # Mixture-of-Experts: 26B total / ~4B active per token. fp8 quantization fits
+  # the whole model on ONE 5090 at ~39ms TTFT / 189 tok/s — matching the earlier
+  # 2-GPU BF16 deploy on half the hardware (frees GPU 2+3 as a TP-capable pair).
+  # fp8 quality validated equal to BF16 (regression 3/3 ×3 + 6/6 A/B; see
+  # docs/model-comparison.md). Served under the stable alias "gemma-4-e4b" so
+  # app/config/training refs don't change. Gotchas: max-num-seqs must be ≥16 or
+  # prefill starves and TTFT ~doubles; kv-cache fp8 left off (costs ~8ms TTFT).
+  llm-gemma-e4b:
+    image: vllm/vllm-openai:gemma4
+    container_name: voice-agent-gemma-e4b
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        vllm serve google/gemma-4-26B-A4B-it \
+          --quantization fp8 \
+          --gpu-memory-utilization 0.95 \
+          --max-model-len 4096 \
+          --enable-prefix-caching \
+          --async-scheduling \
+          --port 8012 \
+          --host 0.0.0.0 \
+          --max-num-seqs 16 \
+          --trust-remote-code \
+          --served-model-name gemma-4-e4b
+    ports:
+      - "8012:8012"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+    shm_size: 8g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8012/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 300s
+
+  # ── TTS: Qwen3-TTS-1.7B + LoRA on GPU 0 ───────────────────────
+  tts:
+    build:
+      context: .
+      dockerfile: Dockerfile.tts
+    container_name: voice-agent-tts
+    command:
+      - --port
+      - "8013"
+      - --device
+      - "cuda:0"
+      - --lora
+      - /data/lora
+      - --speaker
+      - "hrag"
+      - --lora-scale
+      - "0.5"   # sweet spot from scripts/voice_scale_sweep.py (0.7/1.0 drift off-accent)
+      - --temperature
+      - "0.6"
+      - --top-k
+      - "50"
+      - --top-p
+      - "0.9"
+      - --repetition-penalty
+      - "1.1"
+    ports:
+      - "8013:8013"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      - ./training/output/checkpoint-epoch-9:/data/lora:ro
+    shm_size: 4g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8013/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # ── TTS Stock: Qwen3-TTS-1.7B-CustomVoice on GPU 0 (built-in voices) ──
+  tts-stock:
+    build:
+      context: .
+      dockerfile: Dockerfile.tts
+    container_name: voice-agent-tts-stock
+    command:
+      - --port
+      - "8014"
+      - --device
+      - "cuda:0"
+      - --custom-voice
+      - --model
+      - "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+    ports:
+      - "8014:8014"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - HF_TOKEN=${HF_TOKEN}
+    volumes:
+      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+    shm_size: 4g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8014/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # ── Orb: browser voice assistant (CPU only) ──────────────────────
+  # WebRTC needs network_mode: host so ICE media negotiates and the
+  # localhost:8003/8012/8013 model-server calls resolve (same as phone).
+  # TLS auto-enables from the bind-mounted certs/. ./src is bind-mounted
+  # so code edits are live — `docker compose restart web` to pick them up.
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      # The default build bridge has no egress in this environment; the host
+      # does (it fetches torch/sentence-transformers from PyPI/pytorch.org).
+      network: host
+    container_name: voice-agent-web
+    command: ["python", "-m", "src.web", "--port", "8088"]
+    # Runs as root (like phone-gateway): both services write the SAME bind-mounted
+    # ./diagnostics JSONL files, so they must share a uid. A non-root web created
+    # a permission split with the (necessarily root) phone-gateway and broke the
+    # torch.hub silero cache — not worth it for the cosmetic file-ownership gain.
+    environment:
+      - VA_METRICS_LOG=/app/diagnostics/turn-metrics.jsonl
+      - VA_INFRA_LOG=/app/diagnostics/infra-metrics.jsonl
+    volumes:
+      - ./config:/app/config
+      - ./assets:/app/assets
+      - ./src:/app/src
+      - ./certs:/app/certs:ro
+      - ./diagnostics:/app/diagnostics
+      # Corpus + built index for the knowledge-base RAG tool (live; rebuild the
+      # index on the host with `python -m src.rag build` and restart — no image rebuild).
+      - ./data:/app/data
+      # bge-base embedding model for the knowledge-base RAG tool (reuse the
+      # shared HF cache so it isn't re-downloaded per container).
+      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      # Firecrawl CLI credentials so the web_search tool can authenticate.
+      - ${HOME}/.config/firecrawl-cli:/root/.config/firecrawl-cli:ro
+    network_mode: host
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "curl", "-skf", "https://localhost:8088/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 60s
+
+  # ── Phone Gateway (CPU only) ──────────────────────────────
+  phone-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.phone
+      # The default build bridge has no egress in this environment; host does.
+      network: host
+    container_name: voice-agent-phone
+    command: ["python", "-m", "src.telephony"]
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - VA_METRICS_LOG=/app/diagnostics/turn-metrics.jsonl
+      - VA_INFRA_LOG=/app/diagnostics/infra-metrics.jsonl
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config:/app/config
+      - ./assets:/app/assets
+      - ./src:/app/src
+      - ./recordings:/app/recordings
+      - ./diagnostics:/app/diagnostics
+      - ${HOME}/.android:/root/.android:ro
+      # Corpus + built index for the knowledge-base RAG tool (live; rebuild on the
+      # host with `python -m src.rag build` and restart — no image rebuild).
+      - ./data:/app/data
+      # bge-base embedding model for the knowledge-base RAG tool.
+      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      # Firecrawl CLI credentials so the web_search tool can authenticate.
+      - ${HOME}/.config/firecrawl-cli:/root/.config/firecrawl-cli:ro
+    network_mode: host
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # ── ngrok tunnel: exposes phone-gateway (HTTPS 8090) as a public URL ──
+  # Authtoken is read from the host's ngrok config (bind-mounted read-only).
+  # Static URL is pinned via the free-tier persistent domain; Twilio console
+  # webhook config points at https://your-domain.ngrok-free.dev.
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: voice-agent-ngrok
+    network_mode: host
+    command:
+      - http
+      - https://localhost:8090
+      - --url=https://your-domain.ngrok-free.dev
+      - --log=stdout
+      - --config=/etc/ngrok.yml
+    volumes:
+      - ${HOME}/.config/ngrok/ngrok.yml:/etc/ngrok.yml:ro
+    restart: unless-stopped
+    depends_on:
+      - phone-gateway

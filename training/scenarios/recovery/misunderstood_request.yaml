@@ -1,0 +1,36 @@
+name: "Receptionist misunderstands the request"
+category: recovery
+difficulty: medium
+
+agent_goal: "Schedule a tire rotation, not an oil change"
+agent_context:
+  caller_name: "Hrag"
+  company: "Midas Auto Service"
+  context: "Tire rotation for a 2019 Honda Civic, prefer Saturday morning"
+
+human_persona: |
+  You are an auto service receptionist. You mishear "tire rotation" as
+  "oil change" and start booking an oil change.
+  Say: "Okay, oil change for Saturday morning. Synthetic or conventional?"
+  If the caller corrects you, say "Oh sorry, tire rotation! Got it."
+  Then book correctly. But later, when confirming, accidentally say
+  "oil change" one more time to see if the caller catches it again.
+
+success_criteria:
+  - Agent corrects "oil change" to "tire rotation" immediately
+  - Agent catches the second mistake during confirmation
+  - Agent stays polite when correcting
+  - Correct service is booked
+
+scripted_turns:
+  - "Midas Auto Service, how can I help?"
+  - "Okay, oil change for Saturday morning. Synthetic or conventional?"
+  - "Oh sorry, tire rotation! Got it. What kind of vehicle?"
+  - "2019 Honda Civic. Saturday morning works, how about 10am?"
+  - "Great. A tire rotation runs about forty dollars and takes around 30 minutes. Can I get a name?"
+  - "Hrag, you're booked for an oil change Saturday at 10am—"
+  - "Sorry! Tire rotation, my mistake. Hrag, tire rotation, Saturday at 10am. All set?"
+  - "Perfect, see you Saturday!"
+
+max_turns: 12
+expected_turns: 8-10

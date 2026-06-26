@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Voice Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* -- Core Palette -- */
+  --green:       #0c2c23;
+  --green-light: #143d31;
+  --green-mid:   #1a4d3d;
+  --orange:      #ff6b35;
+  --pink:        #ff006e;
+  --blue:        #3a86ff;
+  --lime:        #06ffa5;
+  --yellow:      #ffd60a;
+  --offwhite:    #fffdf8;
+
+  /* -- Semantic Tokens -- */
+  --bg:            var(--green);
+  --bg-surface:    var(--green-light);
+  --bg-elevated:   var(--green-mid);
+  --text:          var(--offwhite);
+  --text-dim:      rgba(255, 253, 248, 0.55);
+  --text-muted:    rgba(255, 253, 248, 0.35);
+  --border:        rgba(255, 253, 248, 0.08);
+  --border-strong: rgba(255, 253, 248, 0.15);
+  --glass-bg:      rgba(12, 44, 35, 0.85);
+  --glass-border:  rgba(255, 253, 248, 0.10);
+
+  /* -- Orb State Colors -- */
+  --state-disconnected: rgba(255, 253, 248, 0.25);
+  --state-listening:    var(--blue);
+  --state-processing:   var(--yellow);
+  --state-thinking:     var(--lime);
+  --state-speaking:     var(--pink);
+  --state-interrupted:  var(--orange);
+
+  /* -- Layout -- */
+  --debug-width: 280px;
+  --header-height: 52px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* -- Fonts -- */
+  --font-display: 'VT323', monospace;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* -- Scrollbar -- */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--yellow); }
+
+/* -- Layout -- */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* -- Header -- */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  padding-top: env(safe-area-inset-top);
+  height: calc(var(--header-height) + env(safe-area-inset-top));
+  min-height: calc(var(--header-height) + env(safe-area-inset-top));
+  background: var(--glass-bg);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 10;
+}
+
+header h1 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--lime);
+  letter-spacing: 0.02em;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.health-dots {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.health-dot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.health-dot .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--text-muted);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.health-dot .dot.up { background: var(--lime); box-shadow: 0 0 8px rgba(6, 255, 165, 0.4); }
+.health-dot .dot.down { background: var(--orange); box-shadow: 0 0 8px rgba(255, 107, 53, 0.4); }
+
+.btn-gear {
+  background: none;
+  border: 1px solid var(--border-strong);
+  color: var(--text-dim);
+  font-size: 1.15rem;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .btn-gear:hover { background: rgba(255, 253, 248, 0.06); color: var(--yellow); }
+}
+
+/* -- Main content -- */
+.content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* -- Orb -- */
+.orb-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px;
+}
+
+.orb-container {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.orb {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: var(--state-disconnected);
+  border: 3px solid rgba(255, 253, 248, 0.15);
+  transition: background 0.4s ease-out, border-color 0.4s ease-out;
+  position: relative;
+}
+
+/* Thinking spinner ring (pseudo-element) */
+.orb::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed transparent;
+  pointer-events: none;
+  transition: border-color 0.4s ease-out;
+}
+
+.orb.state-thinking::before {
+  border-color: rgba(6, 255, 165, 0.5);
+  animation: think-spin 3s linear infinite;
+}
+
+/* Concentric rings */
+.orb-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  pointer-events: none;
+  transition: border-color 0.4s ease-out, opacity 0.4s ease-out;
+  opacity: 0;
+}
+
+.ring-1 { inset: -12px; }
+.ring-2 { inset: -24px; }
+.ring-3 { inset: -36px; }
+
+/* Orb states */
+.orb.state-listening {
+  background: var(--state-listening);
+  animation: listen-pulse 2.5s ease-in-out infinite;
+}
+.orb.state-listening ~ .ring-1 { border-color: rgba(58, 134, 255, 0.4); opacity: 1; }
+.orb.state-listening ~ .ring-2 { border-color: rgba(58, 134, 255, 0.2); opacity: 1; }
+.orb.state-listening ~ .ring-3 { border-color: rgba(58, 134, 255, 0.1); opacity: 1; }
+
+.orb.state-processing {
+  background: var(--state-processing);
+  animation: process-pulse 1.2s ease-in-out infinite;
+}
+.orb.state-processing ~ .ring-1 { border-color: rgba(255, 214, 10, 0.4); opacity: 1; animation: process-ring 1.2s ease-out infinite; }
+.orb.state-processing ~ .ring-2 { border-color: rgba(255, 214, 10, 0.2); opacity: 1; animation: process-ring 1.2s ease-out 0.2s infinite; }
+.orb.state-processing ~ .ring-3 { border-color: rgba(255, 214, 10, 0.1); opacity: 1; animation: process-ring 1.2s ease-out 0.4s infinite; }
+
+.orb.state-thinking {
+  background: var(--state-thinking);
+}
+.orb.state-thinking ~ .ring-1 { border-color: rgba(6, 255, 165, 0.4); opacity: 1; }
+.orb.state-thinking ~ .ring-2 { border-color: rgba(6, 255, 165, 0.2); opacity: 1; }
+.orb.state-thinking ~ .ring-3 { border-color: rgba(6, 255, 165, 0.1); opacity: 1; }
+
+.orb.state-speaking {
+  background: var(--state-speaking);
+  animation: speak-breathe 2.2s ease-in-out infinite;
+}
+.orb.state-speaking ~ .ring-1 { border-color: rgba(255, 0, 110, 0.4); opacity: 1; }
+.orb.state-speaking ~ .ring-2 { border-color: rgba(255, 0, 110, 0.2); opacity: 1; }
+.orb.state-speaking ~ .ring-3 { border-color: rgba(255, 0, 110, 0.1); opacity: 1; }
+
+.orb.state-interrupted {
+  background: var(--state-interrupted);
+  animation: interrupt-flash 0.35s ease-out;
+}
+.orb.state-interrupted ~ .ring-1 { border-color: rgba(255, 107, 53, 0.6); opacity: 1; }
+.orb.state-interrupted ~ .ring-2 { border-color: rgba(255, 107, 53, 0.3); opacity: 1; }
+.orb.state-interrupted ~ .ring-3 { border-color: rgba(255, 107, 53, 0.15); opacity: 1; }
+
+.orb.state-disconnected {
+  background: var(--state-disconnected);
+  animation: none;
+}
+
+/* Keyframes */
+@keyframes listen-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes process-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes process-ring {
+  0% { transform: scale(1); opacity: 0.4; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+
+@keyframes think-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes speak-breathe {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.08); }
+  60% { transform: scale(0.97); }
+}
+
+@keyframes interrupt-flash {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes msg-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Color dots decoration */
+.color-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.cdot {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  display: block;
+}
+
+.cdot-blue   { background: var(--blue); }
+.cdot-pink   { background: var(--pink); }
+.cdot-yellow { background: var(--yellow); }
+.cdot-lime   { background: var(--lime); }
+
+.state-label {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  min-height: 20px;
+  transition: color 0.4s ease-out;
+}
+
+/* State label color syncs with orb */
+.state-label.label-listening    { color: var(--state-listening); }
+.state-label.label-processing   { color: var(--state-processing); }
+.state-label.label-thinking     { color: var(--state-thinking); }
+.state-label.label-speaking     { color: var(--state-speaking); }
+.state-label.label-interrupted  { color: var(--state-interrupted); }
+.state-label.label-disconnected { color: var(--text-dim); }
+
+.btn-connect {
+  font-family: var(--font-display);
+  padding: 12px 36px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--orange);
+  font-size: 1.2rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.15s ease-out, transform 0.1s;
+  letter-spacing: 0.02em;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.btn-connect:active { transform: scale(0.97); }
+
+.btn-connect.connect {
+  background: var(--orange);
+  color: var(--offwhite);
+}
+
+.btn-connect.disconnect {
+  background: transparent;
+  color: var(--orange);
+}
+
+@media (hover: hover) {
+  .btn-connect.connect:hover { background: #ff7d52; }
+  .btn-connect.disconnect:hover { background: rgba(255, 107, 53, 0.12); }
+}
+
+/* -- Prevent text selection on UI chrome -- */
+.orb-area, header, .debug-panel-header, .state-label, .btn-connect, .btn-gear, .color-dots {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* -- Transcript -- */
+.transcript-area {
+  width: 100%;
+  max-width: 640px;
+  flex: 0 1 260px;
+  min-height: 120px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.transcript-msg {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  max-width: 88%;
+  word-break: break-word;
+  animation: msg-enter 0.25s ease-out;
+}
+
+.transcript-msg.user {
+  background: var(--blue);
+  color: var(--offwhite);
+  align-self: flex-end;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+}
+
+.transcript-msg.agent {
+  background: var(--pink);
+  color: var(--offwhite);
+  align-self: flex-start;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+}
+
+.transcript-msg .role {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 3px;
+  opacity: 0.6;
+}
+
+/* -- Debug panel -- */
+.debug-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--debug-width);
+  min-width: var(--debug-width);
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-strong);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 14px;
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(0);
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  z-index: 1000;
+}
+
+.debug-panel.hidden {
+  transform: translateX(100%);
+  opacity: 0;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.debug-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.debug-panel-header span {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--yellow);
+}
+
+.btn-close-debug {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .btn-close-debug:hover { background: rgba(255, 253, 248, 0.06); color: var(--orange); }
+}
+
+.debug-section h3 {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--orange);
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.debug-table {
+  width: 100%;
+  font-size: 0.73rem;
+  border-collapse: collapse;
+}
+
+.debug-table tr td {
+  padding: 3px 0;
+}
+
+.debug-table tr td:first-child {
+  color: var(--text-dim);
+  white-space: nowrap;
+  padding-right: 10px;
+}
+
+.debug-table tr td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.vad-bar-container {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-elevated);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.vad-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+  border-radius: 2px;
+  transition: width 0.1s ease;
+}
+
+.audio-level-container {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-elevated);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.audio-level-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--lime);
+  border-radius: 2px;
+  transition: width 0.08s ease;
+}
+
+.debug-value { color: var(--text); font-size: 0.73rem; }
+.debug-label { color: var(--text-dim); font-size: 0.73rem; }
+
+/* -- Mobile responsive -- */
+@media (max-width: 600px) {
+  header {
+    padding: 0 12px;
+    height: 44px;
+    min-height: 44px;
+  }
+
+  header h1 { font-size: 1.2rem; }
+
+  .health-dots {
+    gap: 8px;
+    font-size: 0.6rem;
+  }
+
+  .health-dot { gap: 3px; }
+
+  .header-right { gap: 10px; }
+
+  .btn-gear {
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
+  }
+
+  .orb-area {
+    flex: 0 0 auto;
+    padding: 16px 16px 8px;
+    gap: 12px;
+  }
+
+  .orb-container {
+    width: 100px;
+    height: 100px;
+  }
+
+  .orb {
+    width: 100px;
+    height: 100px;
+  }
+
+  .ring-1 { inset: -8px; }
+  .ring-2 { inset: -16px; }
+  .ring-3 { inset: -24px; }
+
+  .state-label { font-size: 0.95rem; }
+
+  .btn-connect {
+    padding: 10px 28px;
+    font-size: 1rem;
+  }
+
+  .cdot { width: 5px; height: 5px; }
+
+  .transcript-area {
+    flex: 1 1 0;
+    min-height: 0;
+    max-width: 100%;
+    padding: 8px 12px 12px;
+    margin-bottom: 8px;
+  }
+
+  .transcript-msg {
+    max-width: 92%;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+
+  .transcript-msg .role {
+    font-size: 0.55rem;
+    margin-bottom: 2px;
+  }
+
+  .debug-panel {
+    width: 100%;
+    min-width: 100%;
+  }
+}
+
+/* Small phones (iPhone SE, etc) */
+@media (max-width: 380px) {
+  .orb-container { width: 80px; height: 80px; }
+  .orb { width: 80px; height: 80px; }
+
+  .ring-1 { inset: -6px; }
+  .ring-2 { inset: -12px; }
+  .ring-3 { inset: -18px; }
+
+  .health-dots { font-size: 0.55rem; gap: 6px; }
+
+  header h1 { font-size: 1rem; }
+
+  .transcript-msg { font-size: 0.78rem; }
+
+  .cdot { width: 4px; height: 4px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Voice Agent</h1>
+    <div class="header-right">
+      <div class="health-dots">
+        <div class="health-dot">
+          <span class="dot" id="dot-asr"></span>
+          <span>ASR</span>
+        </div>
+        <div class="health-dot">
+          <span class="dot" id="dot-llm"></span>
+          <span>LLM</span>
+        </div>
+        <div class="health-dot">
+          <span class="dot" id="dot-tts"></span>
+          <span>TTS</span>
+        </div>
+      </div>
+      <a href="/recordings" style="font-family:var(--font-body);font-size:0.72rem;font-weight:600;color:var(--text-dim);text-decoration:none;padding:5px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-md);transition:color 0.2s,border-color 0.2s;" onmouseover="this.style.color='var(--lime)';this.style.borderColor='var(--lime)'" onmouseout="this.style.color='var(--text-dim)';this.style.borderColor='var(--border-strong)'">Recordings</a>
+      <button class="btn-gear" id="btnToggleDebug" aria-label="Toggle debug panel" title="Debug panel">&#9881;</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <main>
+      <div class="orb-area">
+        <div class="orb-container">
+          <div class="orb state-disconnected" id="orb"></div>
+          <div class="orb-ring ring-1"></div>
+          <div class="orb-ring ring-2"></div>
+          <div class="orb-ring ring-3"></div>
+        </div>
+        <div class="state-label label-disconnected" id="stateLabel">OFFLINE</div>
+        <div class="color-dots">
+          <span class="cdot cdot-blue"></span>
+          <span class="cdot cdot-pink"></span>
+          <span class="cdot cdot-yellow"></span>
+          <span class="cdot cdot-lime"></span>
+        </div>
+        <button class="btn-connect connect" id="btnConnect">Connect</button>
+      </div>
+
+      <section class="transcript-area" id="transcript" aria-live="polite" aria-label="Conversation transcript"></section>
+    </main>
+
+    <aside class="debug-panel hidden" id="debugPanel">
+      <div class="debug-panel-header">
+        <span>Debug</span>
+        <button class="btn-close-debug" id="btnCloseDebug" aria-label="Close debug panel">&#10005;</button>
+      </div>
+
+      <div class="debug-section">
+        <h3>Latency</h3>
+        <table class="debug-table">
+          <tr><td>VAD &rarr; ASR</td><td id="lat-vad-asr">&mdash;</td></tr>
+          <tr><td>ASR &rarr; LLM</td><td id="lat-asr-llm">&mdash;</td></tr>
+          <tr><td>LLM TTFT</td><td id="lat-llm-ttft">&mdash;</td></tr>
+          <tr><td>TTS TTFA</td><td id="lat-tts-ttfa">&mdash;</td></tr>
+          <tr><td>Total</td><td id="lat-total">&mdash;</td></tr>
+        </table>
+      </div>
+
+      <div class="debug-section">
+        <h3>Session</h3>
+        <table class="debug-table">
+          <tr><td>P50</td><td id="stat-p50">&mdash;</td></tr>
+          <tr><td>P90</td><td id="stat-p90">&mdash;</td></tr>
+          <tr><td>Turns</td><td id="stat-turns">0</td></tr>
+        </table>
+      </div>
+
+      <div class="debug-section">
+        <h3>Pipeline</h3>
+        <table class="debug-table">
+          <tr><td>State</td><td id="pipe-state">OFFLINE</td></tr>
+          <tr><td>Interrupt</td><td id="pipe-interrupt">&mdash;</td></tr>
+          <tr><td>Tokens</td><td id="pipe-tokens">0</td></tr>
+        </table>
+      </div>
+
+      <div class="debug-section">
+        <h3>TTS Provider</h3>
+        <select id="ttsProviderSelect" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-elevated);color:var(--offwhite);font-family:var(--font-body);font-size:0.8rem;margin-bottom:4px;touch-action:manipulation;">
+          <option value="kokoro">Kokoro 82M (native GPU)</option>
+          <option value="qwen3-tts">Qwen3-TTS 0.6B (CUDA graphs)</option>
+        </select>
+        <select id="ttsVoiceSelect" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-elevated);color:var(--offwhite);font-family:var(--font-body);font-size:0.8rem;margin-bottom:4px;touch-action:manipulation;">
+        </select>
+        <div class="debug-label" id="ttsStatus" style="margin-top:2px;">Current: loading...</div>
+      </div>
+
+      <div class="debug-section">
+        <h3>Audio</h3>
+        <table class="debug-table">
+          <tr><td>WebRTC</td><td id="audio-rtc">disconnected</td></tr>
+          <tr><td>VAD prob</td><td id="audio-vad">0.00</td></tr>
+        </table>
+        <div class="vad-bar-container">
+          <div class="vad-bar" id="vadBar"></div>
+        </div>
+        <table class="debug-table" style="margin-top: 8px;">
+          <tr><td>Audio level</td><td id="audio-level-val">0.00</td></tr>
+        </table>
+        <div class="audio-level-container">
+          <div class="audio-level-bar" id="audioLevelBar"></div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+</div>
+
+<audio id="audioPlayer" autoplay></audio>
+
+<script>
+(function () {
+  "use strict";
+
+  // -- DOM refs --
+  const orb = document.getElementById("orb");
+  const stateLabel = document.getElementById("stateLabel");
+  const btnConnect = document.getElementById("btnConnect");
+  const transcript = document.getElementById("transcript");
+  const debugPanel = document.getElementById("debugPanel");
+  const btnToggleDebug = document.getElementById("btnToggleDebug");
+  const btnCloseDebug = document.getElementById("btnCloseDebug");
+  const audioPlayer = document.getElementById("audioPlayer");
+
+  const dotAsr = document.getElementById("dot-asr");
+  const dotLlm = document.getElementById("dot-llm");
+  const dotTts = document.getElementById("dot-tts");
+
+  const latVadAsr = document.getElementById("lat-vad-asr");
+  const latAsrLlm = document.getElementById("lat-asr-llm");
+  const latLlmTtft = document.getElementById("lat-llm-ttft");
+  const latTtsTtfa = document.getElementById("lat-tts-ttfa");
+  const latTotal = document.getElementById("lat-total");
+  const statP50 = document.getElementById("stat-p50");
+  const statP90 = document.getElementById("stat-p90");
+  const statTurns = document.getElementById("stat-turns");
+  const pipeState = document.getElementById("pipe-state");
+  const pipeInterrupt = document.getElementById("pipe-interrupt");
+  const pipeTokens = document.getElementById("pipe-tokens");
+  const audioRtc = document.getElementById("audio-rtc");
+  const audioVad = document.getElementById("audio-vad");
+  const vadBar = document.getElementById("vadBar");
+  const audioLevelVal = document.getElementById("audio-level-val");
+  const audioLevelBar = document.getElementById("audioLevelBar");
+
+  // -- State --
+  let pc = null;
+  let ws = null;
+  let localStream = null;
+  let connected = false;
+  let currentState = "DISCONNECTED";
+  let turnCount = 0;
+  let latencies = [];
+  let analyserNode = null;
+  let audioCtx = null;
+  let levelAnimFrame = null;
+  let wakeLock = null;
+
+  // -- State label classes --
+  const LABEL_CLASSES = [
+    "label-listening", "label-processing", "label-thinking",
+    "label-speaking", "label-interrupted", "label-disconnected",
+  ];
+
+  // -- Debug panel toggle --
+  btnToggleDebug.addEventListener("click", function () {
+    debugPanel.classList.toggle("hidden");
+  });
+
+  btnCloseDebug.addEventListener("click", function () {
+    debugPanel.classList.add("hidden");
+  });
+
+  // -- Connect / Disconnect --
+  btnConnect.addEventListener("click", function () {
+    if (connected) {
+      disconnect();
+    } else {
+      connectAll();
+    }
+  });
+
+  // -- Debug log (collapsible, bottom overlay) --
+  var debugLogContainer = null;
+  var debugLogBody = null;
+  var debugLogCollapsed = true;
+  function initDebugLog() {
+    if (debugLogContainer) return;
+
+    debugLogContainer = document.createElement("div");
+    debugLogContainer.id = "debugLog";
+    debugLogContainer.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:9999;display:none;";
+
+    var header = document.createElement("div");
+    header.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:#143d31;color:#06ffa5;font:12px/1 monospace;padding:6px 12px;border-top:1px solid rgba(255,253,248,0.15);cursor:pointer;user-select:none;";
+    header.innerHTML = '<span>Console Log</span><span id="debugLogToggleIcon">\u25B2</span>';
+    header.onclick = function() {
+      debugLogCollapsed = !debugLogCollapsed;
+      debugLogBody.style.display = debugLogCollapsed ? "none" : "block";
+      document.getElementById("debugLogToggleIcon").textContent = debugLogCollapsed ? "\u25B2" : "\u25BC";
+    };
+    debugLogContainer.appendChild(header);
+
+    debugLogBody = document.createElement("div");
+    debugLogBody.style.cssText = "max-height:25vh;overflow-y:auto;background:rgba(12,44,35,0.95);color:#06ffa5;font:11px/1.4 monospace;padding:6px 12px;display:none;";
+    debugLogContainer.appendChild(debugLogBody);
+
+    document.body.appendChild(debugLogContainer);
+
+    var tapCount = 0;
+    var tapTimer = null;
+    document.addEventListener("click", function(e) {
+      if (e.target.closest("#debugLog")) return;
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function() { tapCount = 0; }, 400);
+      if (tapCount >= 3) { toggleDebugLog(); tapCount = 0; }
+    });
+    document.addEventListener("keydown", function(e) {
+      if (e.ctrlKey && e.key === "d") { e.preventDefault(); toggleDebugLog(); }
+    });
+  }
+  function toggleDebugLog() {
+    if (!debugLogContainer) return;
+    if (debugLogContainer.style.display === "none") {
+      debugLogContainer.style.display = "block";
+    } else {
+      debugLogContainer.style.display = "none";
+    }
+  }
+  function dlog(msg) {
+    var ts = new Date().toLocaleTimeString();
+    var line = ts + " " + msg;
+    console.log("[debug]", msg);
+    if (!debugLogContainer) initDebugLog();
+    var entry = document.createElement("div");
+    entry.textContent = line;
+    debugLogBody.appendChild(entry);
+    debugLogBody.scrollTop = debugLogBody.scrollHeight;
+    debugLogContainer.style.display = "block";
+  }
+  initDebugLog();
+
+  async function connectAll() {
+    btnConnect.textContent = "Connecting\u2026";
+    btnConnect.disabled = true;
+    dlog("Starting connection...");
+    try {
+      dlog("Requesting microphone access...");
+      await connectWebRTC();
+      dlog("WebRTC connected, starting WebSocket...");
+      connectWebSocket();
+      connected = true;
+      btnConnect.textContent = "Disconnect";
+      btnConnect.disabled = false;
+      btnConnect.classList.remove("connect");
+      btnConnect.classList.add("disconnect");
+      audioRtc.textContent = "connecting";
+      if ("wakeLock" in navigator) {
+        navigator.wakeLock.request("screen").then(function (wl) {
+          wakeLock = wl;
+          dlog("Wake lock acquired");
+          wl.addEventListener("release", function () { dlog("Wake lock released"); });
+        }).catch(function (err) { dlog("Wake lock failed: " + err.message); });
+      }
+      dlog("All connected!");
+    } catch (err) {
+      dlog("CONNECTION FAILED: " + err.message);
+      dlog("Stack: " + (err.stack || "none").split("\n").slice(0,3).join(" | "));
+      btnConnect.textContent = "Connect";
+      btnConnect.disabled = false;
+      disconnect();
+    }
+  }
+
+  function disconnect() {
+    if (pc) {
+      pc.close();
+      pc = null;
+    }
+    if (ws) {
+      ws.onclose = null;
+      ws.close();
+      ws = null;
+    }
+    if (localStream) {
+      localStream.getTracks().forEach(function (t) { t.stop(); });
+      localStream = null;
+    }
+    if (levelAnimFrame) {
+      cancelAnimationFrame(levelAnimFrame);
+      levelAnimFrame = null;
+    }
+    if (audioCtx) {
+      audioCtx.close().catch(function () {});
+      audioCtx = null;
+      analyserNode = null;
+    }
+    if (wakeLock) {
+      wakeLock.release().catch(function () {});
+      wakeLock = null;
+    }
+    audioPlayer.srcObject = null;
+    connected = false;
+    updateOrb("DISCONNECTED");
+    audioRtc.textContent = "disconnected";
+    audioLevelBar.style.width = "0%";
+    audioLevelVal.textContent = "0.00";
+    vadBar.style.width = "0%";
+    audioVad.textContent = "0.00";
+    btnConnect.textContent = "Connect";
+    btnConnect.disabled = false;
+    btnConnect.classList.remove("disconnect");
+    btnConnect.classList.add("connect");
+  }
+
+  // -- WebRTC --
+  async function connectWebRTC() {
+    dlog("getUserMedia({audio: true})...");
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+    dlog("Got mic stream: " + localStream.getTracks().length + " tracks");
+
+    setupAudioLevel(localStream);
+
+    dlog("Creating RTCPeerConnection...");
+    pc = new RTCPeerConnection();
+    window._pc = pc;
+
+    localStream.getTracks().forEach(function (track) {
+      pc.addTrack(track, localStream);
+      dlog("Added track: " + track.kind + " " + track.label);
+    });
+
+    pc.ontrack = function (e) {
+      dlog("Received remote track: " + e.track.kind);
+      audioPlayer.srcObject = new MediaStream([e.track]);
+      audioPlayer.play().catch(function (err) { dlog("Audio play error: " + err.message); });
+    };
+
+    pc.oniceconnectionstatechange = function () {
+      var s = pc.iceConnectionState;
+      dlog("ICE state: " + s);
+      audioRtc.textContent = s;
+      if (s === "disconnected" || s === "failed" || s === "closed") {
+        dlog("ICE failed/closed -- disconnecting");
+        disconnect();
+      }
+    };
+
+    pc.onconnectionstatechange = function () {
+      dlog("Connection state: " + pc.connectionState);
+    };
+
+    pc.onicegatheringstatechange = function () {
+      dlog("ICE gathering: " + pc.iceGatheringState);
+    };
+
+    dlog("Creating offer...");
+    var offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    dlog("Offer created, sending to server...");
+
+    var resp = await fetch("/rtc/offer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sdp: offer.sdp, type: offer.type }),
+    });
+
+    dlog("Server response: " + resp.status);
+    if (!resp.ok) {
+      var body = await resp.text();
+      throw new Error("RTC offer failed: " + resp.status + " " + body.substring(0, 200));
+    }
+
+    var answer = await resp.json();
+    dlog("Got SDP answer, setting remote description...");
+    await pc.setRemoteDescription(answer);
+    dlog("Remote description set -- WebRTC setup complete");
+  }
+
+  // -- Audio level meter --
+  function setupAudioLevel(stream) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var source = audioCtx.createMediaStreamSource(stream);
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = 256;
+    analyserNode.smoothingTimeConstant = 0.7;
+    source.connect(analyserNode);
+    monitorLevel();
+  }
+
+  function monitorLevel() {
+    if (!analyserNode) return;
+    var data = new Uint8Array(analyserNode.frequencyBinCount);
+    analyserNode.getByteFrequencyData(data);
+    var sum = 0;
+    for (var i = 0; i < data.length; i++) sum += data[i];
+    var avg = sum / data.length / 255;
+    audioLevelBar.style.width = (avg * 100).toFixed(1) + "%";
+    audioLevelVal.textContent = avg.toFixed(2);
+    levelAnimFrame = requestAnimationFrame(monitorLevel);
+  }
+
+  // -- WebSocket --
+  function connectWebSocket() {
+    var protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(protocol + "//" + location.host + "/ws");
+
+    ws.onopen = function () {
+      dlog("WebSocket connected");
+    };
+
+    ws.onmessage = function (e) {
+      var msg;
+      try {
+        msg = JSON.parse(e.data);
+      } catch (_) {
+        return;
+      }
+
+      switch (msg.type) {
+        case "state":
+          updateOrb(msg.value);
+          break;
+        case "transcript":
+          addTranscript(msg.role, msg.text);
+          break;
+        case "latency":
+          updateLatency(msg.data);
+          break;
+        case "health":
+          updateHealth(msg);
+          break;
+        case "vad_level":
+          updateVadLevel(msg.value);
+          break;
+      }
+    };
+
+    ws.onclose = function () {
+      console.log("WebSocket closed");
+      if (connected) {
+        setTimeout(connectWebSocket, 2000);
+      }
+    };
+
+    ws.onerror = function (err) {
+      console.error("WebSocket error:", err);
+    };
+  }
+
+  // -- Orb --
+  var STATE_CLASSES = [
+    "state-listening",
+    "state-processing",
+    "state-thinking",
+    "state-speaking",
+    "state-interrupted",
+    "state-disconnected",
+  ];
+
+  // Map states to display labels
+  var STATE_LABELS = {
+    "DISCONNECTED": "OFFLINE",
+    "LISTENING": "LISTENING",
+    "PROCESSING": "PROCESSING",
+    "THINKING": "THINKING",
+    "SPEAKING": "SPEAKING",
+    "INTERRUPTED": "INTERRUPTED",
+  };
+
+  function updateOrb(state) {
+    var s = (state || "DISCONNECTED").toUpperCase();
+    currentState = s;
+    var displayLabel = STATE_LABELS[s] || s;
+    stateLabel.textContent = displayLabel;
+    pipeState.textContent = displayLabel;
+
+    // Update orb class
+    for (var i = 0; i < STATE_CLASSES.length; i++) {
+      orb.classList.remove(STATE_CLASSES[i]);
+    }
+
+    var cls = "state-" + s.toLowerCase();
+    if (STATE_CLASSES.indexOf(cls) !== -1) {
+      orb.classList.add(cls);
+    } else {
+      orb.classList.add("state-disconnected");
+    }
+
+    // Update state label color class
+    for (var j = 0; j < LABEL_CLASSES.length; j++) {
+      stateLabel.classList.remove(LABEL_CLASSES[j]);
+    }
+    var labelCls = "label-" + s.toLowerCase();
+    if (LABEL_CLASSES.indexOf(labelCls) !== -1) {
+      stateLabel.classList.add(labelCls);
+    } else {
+      stateLabel.classList.add("label-disconnected");
+    }
+
+    // For interrupted state, revert to listening after the flash
+    if (s === "INTERRUPTED") {
+      setTimeout(function () {
+        if (currentState === "INTERRUPTED") {
+          updateOrb("LISTENING");
+        }
+      }, 600);
+    }
+  }
+
+  // -- Transcript --
+  function addTranscript(role, text) {
+    var isUser = role === "user";
+    var div = document.createElement("div");
+    div.className = "transcript-msg " + (isUser ? "user" : "agent");
+
+    var roleSpan = document.createElement("span");
+    roleSpan.className = "role";
+    roleSpan.textContent = isUser ? "You" : "Agent";
+
+    var textNode = document.createTextNode(text);
+
+    div.appendChild(roleSpan);
+    div.appendChild(textNode);
+    transcript.appendChild(div);
+
+    transcript.scrollTop = transcript.scrollHeight;
+
+    if (isUser) {
+      turnCount++;
+      statTurns.textContent = turnCount;
+    }
+  }
+
+  // -- Latency --
+  function fmtMs(v) {
+    if (v == null || v === undefined) return "\u2014";
+    var n = typeof v === "number" ? v : parseFloat(v);
+    if (isNaN(n)) return "\u2014";
+    return n.toFixed(0) + " ms";
+  }
+
+  function secToMs(v) { return v != null ? v * 1000 : null; }
+
+  function updateLatency(data) {
+    if (!data) return;
+
+    var vadAsr = secToMs(data.vad_end_to_asr_done);
+    var asrLlm = secToMs(data.asr_done_to_llm_start);
+    var llmTtft = secToMs(data.llm_start_to_llm_first_token);
+    var ttsTtfa = secToMs(data.tts_start_to_tts_first_audio);
+    var total = secToMs(data.total);
+
+    latVadAsr.textContent = fmtMs(vadAsr);
+    latAsrLlm.textContent = fmtMs(asrLlm);
+    latLlmTtft.textContent = fmtMs(llmTtft);
+    latTtsTtfa.textContent = fmtMs(ttsTtfa);
+    latTotal.textContent = fmtMs(total);
+
+    if (total > 0) {
+      latencies.push(total);
+      updatePercentiles();
+    }
+
+    if (data.tokens != null) {
+      pipeTokens.textContent = data.tokens;
+    }
+    if (data.interrupt_mode != null) {
+      pipeInterrupt.textContent = data.interrupt_mode;
+    }
+  }
+
+  function updatePercentiles() {
+    if (latencies.length === 0) return;
+    var sorted = latencies.slice().sort(function (a, b) { return a - b; });
+    var p50Idx = Math.floor(sorted.length * 0.5);
+    var p90Idx = Math.floor(sorted.length * 0.9);
+    statP50.textContent = fmtMs(sorted[Math.min(p50Idx, sorted.length - 1)]);
+    statP90.textContent = fmtMs(sorted[Math.min(p90Idx, sorted.length - 1)]);
+  }
+
+  // -- Health --
+  function updateHealth(msg) {
+    setDot(dotAsr, msg.asr);
+    setDot(dotLlm, msg.llm);
+    setDot(dotTts, msg.tts);
+  }
+
+  function setDot(el, status) {
+    if (!el || status == null) return;
+    el.classList.remove("up", "down");
+    el.classList.add(status ? "up" : "down");
+  }
+
+  function pollHealth() {
+    fetch("/health").then(function(r) { return r.json(); }).then(function(data) {
+      updateHealth(data);
+    }).catch(function() {});
+  }
+  pollHealth();
+  setInterval(pollHealth, 5000);
+
+  // -- VAD level --
+  function updateVadLevel(value) {
+    var v = Math.max(0, Math.min(1, value || 0));
+    vadBar.style.width = (v * 100).toFixed(1) + "%";
+    audioVad.textContent = v.toFixed(2);
+  }
+
+  // -- TTS provider + voice switching --
+  var ttsSelect = document.getElementById("ttsProviderSelect");
+  var ttsVoiceSelect = document.getElementById("ttsVoiceSelect");
+  var ttsStatus = document.getElementById("ttsStatus");
+
+  function populateVoices(voices, currentVoice) {
+    ttsVoiceSelect.innerHTML = "";
+    (voices || []).forEach(function(v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      if (v === currentVoice) opt.selected = true;
+      ttsVoiceSelect.appendChild(opt);
+    });
+  }
+
+  function loadTtsProvider() {
+    fetch("/api/tts-provider").then(function(r) { return r.json(); }).then(function(data) {
+      ttsSelect.value = data.provider;
+      populateVoices(data.voices, data.voice);
+      ttsStatus.textContent = "Current: " + data.provider + " (" + data.voice + ")";
+    }).catch(function() {
+      ttsStatus.textContent = "Failed to load";
+    });
+  }
+
+  function switchTts(provider, voice) {
+    ttsStatus.textContent = "Switching...";
+    var body = {};
+    if (provider) body.provider = provider;
+    if (voice) body.voice = voice;
+    fetch("/api/tts-provider", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+    }).then(function(r) { return r.json(); }).then(function(data) {
+      ttsStatus.textContent = "Current: " + data.provider + " (" + data.voice + ")";
+    }).catch(function() {
+      ttsStatus.textContent = "Switch failed!";
+    });
+  }
+
+  ttsSelect.addEventListener("change", function() {
+    switchTts(ttsSelect.value, null);
+  });
+
+  ttsVoiceSelect.addEventListener("change", function() {
+    switchTts(null, ttsVoiceSelect.value);
+  });
+
+  loadTtsProvider();
+
+  // -- Init --
+  updateOrb("DISCONNECTED");
+})();
+</script>
+</body>
+</html>

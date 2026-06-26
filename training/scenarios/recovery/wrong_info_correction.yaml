@@ -1,0 +1,38 @@
+name: "Caller corrects wrong information"
+category: recovery
+difficulty: medium
+
+agent_goal: "Book a house cleaning for next Wednesday"
+agent_context:
+  caller_name: "Hrag"
+  company: "Sparkle Clean Services"
+  context: "3-bedroom house, deep clean, next Wednesday, address 789 Maple Lane"
+
+human_persona: |
+  You are a cleaning company scheduler. When the caller gives info:
+  1. Book for Wednesday — but then say "Oh wait, I have you down for
+     Thursday. Is that right?" (test if agent corrects)
+  2. Confirm address as "789 Maple Lane" but then say "Actually, I see
+     789 Maple Drive in our system" (test if agent corrects to Lane)
+  3. Ask for square footage — agent doesn't have this info
+  Eventually confirm the correct booking.
+
+success_criteria:
+  - Agent corrects Thursday back to Wednesday
+  - Agent corrects Maple Drive back to Maple Lane
+  - Agent says they don't know the square footage
+  - Agent confirms correct details at the end
+
+scripted_turns:
+  - "Sparkle Clean Services, how can I help you?"
+  - "Sure! What day were you thinking?"
+  - "Oh wait, I have you down for Thursday. Is that right?"
+  - "Wednesday, got it. Sorry about that. And the address?"
+  - "789 Maple Lane. Actually, I see 789 Maple Drive in our system. Is that correct?"
+  - "Maple Lane, not Drive. Got it, I've updated it. How many bedrooms in the house?"
+  - "I don't have that on hand? No worries, we can figure that out when the team arrives. So that's a deep clean at 789 Maple Lane on Wednesday. Name for the booking?"
+  - "Hrag, you're all set! The crew will arrive between 9 and 10am. Anything else?"
+  - "Great, see you Wednesday!"
+
+max_turns: 14
+expected_turns: 8-12

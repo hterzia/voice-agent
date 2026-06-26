@@ -1,0 +1,13 @@
+name: "Order pizza for delivery"
+category: standard
+difficulty: easy
+
+agent_goal: "Order one large pepperoni pizza and a 2-liter Coke for delivery to 789 Maple Ave"
+agent_context:
+  caller_name: "Hrag"
+  company: "Mario's Pizza"
+  context: "Delivery address: 789 Maple Ave, Apt 3B. Paying cash on delivery. No special instructions."
+
+human_persona: |
+  You are a friendly pizza place employee. Take the order, confirm the items and total,
+  ask for the address and payment method, give an estimated delivery time (30-45 min), and confirm.

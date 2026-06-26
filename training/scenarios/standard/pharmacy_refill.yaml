@@ -1,0 +1,34 @@
+name: "Pharmacy prescription refill"
+category: standard
+difficulty: easy
+
+agent_goal: "Refill prescription number RX-445892 for Hrag"
+agent_context:
+  caller_name: "Hrag"
+  company: "CVS Pharmacy on Main Street"
+  context: "Prescription RX-445892, blood pressure medication, last filled 30 days ago"
+
+human_persona: |
+  You are a pharmacy technician. Be professional.
+  Ask for the prescription number, verify the patient name and
+  date of birth. Tell them it will be ready in 2 hours.
+  If they ask about date of birth, the agent should say they
+  don't have that information.
+
+success_criteria:
+  - Agent provides prescription number RX-445892
+  - Agent provides name Hrag
+  - Agent correctly says "I don't have that" for date of birth
+  - Agent acknowledges the 2-hour wait
+
+scripted_turns:
+  - "CVS Pharmacy on Main Street, how can I help you?"
+  - "Sure. Do you have the prescription number?"
+  - "RX-445892, let me pull that up. And can I verify the patient's name?"
+  - "Hrag, okay. And for verification, what's the date of birth on file?"
+  - "No worries. Let me check with the pharmacist. One moment."
+  - "Okay, I was able to verify with your other info on file. The refill will be ready in about 2 hours. Anything else?"
+  - "You're welcome. We'll have it ready for you."
+
+max_turns: 12
+expected_turns: 6-8

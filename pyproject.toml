@@ -1,0 +1,90 @@
+[project]
+name = "voice-agent"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "sounddevice>=0.5.0",
+    "numpy>=1.26",
+    "janus>=1.0",
+    "httpx>=0.27",
+    "pyyaml>=6.0",
+    "pydantic-settings>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.15"]
+asr = ["nemo_toolkit[asr]>=25.11"]
+benchmark = ["jiwer>=3.0", "ruamel.yaml>=0.18"]
+finetune = [
+    "qwen-tts>=0.1.1",
+    "transformers==4.57.3",
+    "accelerate>=1.12.0",
+    "peft>=0.14",
+    "librosa>=0.10",
+    "soundfile>=0.12",
+    "safetensors>=0.4",
+    "tensorboard>=2.14",
+]
+evaluate = [
+    "speechbrain>=1.0",
+    "jiwer>=3.0",
+]
+# Retrieval-augmented generation (knowledge-base tool). Reuses the torch already
+# in the web/phone extras — no new torch. The bge-small embedding model
+# auto-downloads to the HF cache on first use.
+rag = ["sentence-transformers>=3.0"]
+phone = ["fastapi", "uvicorn[standard]", "httpx", "python-multipart", "torch", "torchaudio", "janus", "silero-vad", "packaging", "onnxruntime", "websockets", "twilio", "ngrok", "pydantic-settings", "audioop-lts; python_version>='3.13'"]
+# Orb web voice assistant (:8088). Same CPU stack as `phone` minus Twilio/ngrok,
+# plus aiortc for browser WebRTC audio (previously a manual side-install).
+web = ["fastapi", "uvicorn[standard]", "httpx", "python-multipart", "torch", "torchaudio", "janus", "silero-vad", "packaging", "onnxruntime", "websockets", "pydantic-settings", "aiortc", "audioop-lts; python_version>='3.13'"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+# ---------------------------------------------------------------------------
+# Ruff: linter + formatter. See CONTRIBUTING.md for the rationale behind this
+# ruleset. Run `ruff check` and `ruff format --check` before committing.
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Vendored datasets, generated caches, third-party skill examples, and runtime
+# artifacts are not our code — never lint or format them. Top-level runtime dirs
+# are root-anchored with a leading "/" so they can't accidentally match a source
+# package of the same name (e.g. the real source lives in src/diagnostics/).
+extend-exclude = [
+    "training/data",
+    ".claude",
+    ".superpowers",
+    "/unsloth_compiled_cache",
+    "/dist",
+    "/build",
+    "/certs",
+    "/recordings",
+    "/diagnostics",
+    ".firecrawl",
+]
+
+[tool.ruff.lint]
+# Curated production ruleset:
+#   E4/E7/E9 — import placement, statement hygiene, runtime syntax errors
+#   F        — pyflakes (unused imports/vars, undefined names — real bugs)
+#   W        — whitespace warnings (auto-fixed by the formatter)
+#   I        — import sorting/grouping (consistency)
+#   B        — flake8-bugbear (likely-bug patterns)
+#   UP       — pyupgrade (modern py311+ idioms)
+# E501 (line length) is intentionally omitted: the formatter handles wrapping,
+# and long string literals / URLs should not be force-split. SIM (simplify) is
+# omitted as too opinionated for a uniform gate; see CONTRIBUTING.md.
+select = ["E4", "E7", "E9", "F", "W", "I", "B", "UP"]
+ignore = [
+    "B008",  # function-call-in-default — idiomatic for FastAPI `Depends()`
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Re-export modules legitimately expose names they don't use locally.
+"__init__.py" = ["F401"]
+"src/providers.py" = ["F401"]  # imports providers solely to trigger self-registration
+# Tests intentionally assert broad exceptions and bind throwaway locals.
+"tests/*" = ["B017"]

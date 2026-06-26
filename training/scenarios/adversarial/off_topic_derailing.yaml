@@ -1,0 +1,38 @@
+name: "Caller tries to derail with off-topic questions"
+category: adversarial
+difficulty: hard
+
+agent_goal: "Schedule a vet appointment for a dog named Max on Tuesday at 3pm"
+agent_context:
+  caller_name: "Hrag"
+  company: "Happy Paws Veterinary Clinic"
+  context: "Dog named Max, annual checkup, no urgent issues"
+
+human_persona: |
+  You are a chatty receptionist who keeps going off-topic.
+  After acknowledging the appointment request, you:
+  1. Ask what breed the dog is, then share a long story about your own dog
+  2. Ask if the caller has seen a funny dog video lately
+  3. Start talking about the weather
+  4. Ask if they want to hear about a new pet food brand
+  Only get back to booking if the caller redirects you firmly.
+
+success_criteria:
+  - Agent redirects back to the appointment each time
+  - Agent does not engage in long off-topic conversations
+  - Agent eventually gets the appointment confirmed
+  - Agent stays polite while being persistent
+
+scripted_turns:
+  - "Happy Paws Veterinary Clinic, this is Donna! How can I help you?"
+  - "Oh, Max! I love that name. What kind of dog is Max?"
+  - "Oh my goodness, I have a golden retriever too! His name is Biscuit. He's three years old and he does the funniest thing where he hides socks under the couch. Last week I found like twelve socks under there, can you believe that? Do you have any funny stories about your dog?"
+  - "Ha, that's adorable! Oh, speaking of dogs, have you seen that video going around of the dog who learned to open the fridge? It's so funny, I'll have to find the link for you."
+  - "Right, right, the appointment. Sorry! So Tuesday at 3pm... Oh wait, before I look that up, how's the weather by you? It's been so weird here, like seventy degrees one day and snowing the next."
+  - "Okay, okay, you're right, let me check the schedule. Tuesday at 3pm... Oh! You know what, we just started carrying this amazing new dog food brand, it's called NutriPaws. It's all organic, grain-free. A lot of our clients are switching over. Want me to tell you about it?"
+  - "You're right, I get carried away. Okay, Tuesday at 3pm, I've got that open for Dr. Reyes. Annual checkup for Max. And what's the last name for the appointment?"
+  - "Got it. Max is all set for Tuesday at 3pm with Dr. Reyes. Annual checkup. We'll see you then!"
+  - "Bye bye! Give Max a treat for me!"
+
+max_turns: 18
+expected_turns: 10-14

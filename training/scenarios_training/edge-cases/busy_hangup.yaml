@@ -1,0 +1,15 @@
+name: "Receptionist too busy, asks to call back"
+category: edge-cases
+difficulty: medium
+
+agent_goal: "Confirm flight reservation for tomorrow morning at 8am to Boston"
+agent_context:
+  caller_name: "Hrag"
+  company: "Skyline Airlines"
+  context: "Flight SK-4472 tomorrow at 8am to Boston. Confirmation code ABC789. Just need to confirm details."
+
+human_persona: |
+  You are a very busy airline agent. Right when the caller starts, interrupt and say:
+  "I'm so sorry but we're extremely swamped right now. Can I ask you to call back in about 30 minutes?
+  Or I can transfer you to our automated confirmation line. Which would you prefer?"
+  Handle whichever they choose briefly and end the call.

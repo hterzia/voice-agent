@@ -1,0 +1,9 @@
+[
+  {
+    "name": "gemma4-26b-a4b",
+    "engine": "llamacpp",
+    "model_path": "/root/.cache/huggingface/hub/models--unsloth--gemma-4-26B-A4B-it-GGUF/snapshots/9c718328e1620e7280a93e1a809e805e0f3e4839/gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf",
+    "gpus": "1",
+    "max_model_len": 4096
+  }
+]

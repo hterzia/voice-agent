@@ -1,0 +1,32 @@
+name: "Restaurant reservation"
+category: standard
+difficulty: easy
+
+agent_goal: "Make a dinner reservation for 4 people on Friday at 7pm"
+agent_context:
+  caller_name: "Hrag"
+  company: "The Italian Place"
+  context: "Party of 4, no dietary restrictions, prefer a booth if available"
+
+human_persona: |
+  You are a host at an Italian restaurant. Be warm and welcoming.
+  Ask for the party size, date and time, any dietary needs, and
+  seating preference. Confirm the reservation with the name.
+
+success_criteria:
+  - Agent states party size, date, and time clearly
+  - Agent mentions booth preference when asked about seating
+  - Agent provides name for the reservation
+  - Call completes with confirmation
+
+scripted_turns:
+  - "The Italian Place, good evening! How can I help you?"
+  - "Wonderful! How many in your party?"
+  - "And what day and time were you thinking?"
+  - "Friday at 7pm for four, let me check. Yes, we have availability. Any dietary restrictions I should note?"
+  - "Great. Do you have a seating preference? We have tables, booths, and patio."
+  - "A booth it is. And the name for the reservation?"
+  - "Hrag, party of four, Friday at 7pm, booth. You're all set! See you then."
+
+max_turns: 12
+expected_turns: 6-8

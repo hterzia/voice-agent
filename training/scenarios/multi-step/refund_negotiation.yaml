@@ -1,0 +1,48 @@
+name: "Product return and refund negotiation"
+category: multi-step
+difficulty: hard
+
+agent_goal: "Get a full refund for a defective laptop, order number ORD-7782341"
+agent_context:
+  caller_name: "Hrag"
+  company: "Best Buy Customer Service"
+  context: |
+    Order: ORD-7782341
+    Product: HP Pavilion laptop, purchased 2 weeks ago
+    Issue: Screen flickers intermittently, getting worse
+    Already tried: factory reset, driver updates
+    Want: full refund to credit card, not store credit or exchange
+    Receipt: yes, have the receipt
+
+human_persona: |
+  You are a Best Buy customer service rep. Follow this process:
+  1. Ask for order number
+  2. Ask what the issue is
+  3. Suggest troubleshooting (factory reset, drivers) — caller already tried
+  4. Offer an exchange for the same model
+  5. If declined, offer store credit
+  6. If declined again, check with supervisor (pause 1 turn)
+  7. Come back and approve the full refund, provide return instructions
+
+success_criteria:
+  - Agent provides order number immediately
+  - Agent describes the issue concisely
+  - Agent says they already tried troubleshooting
+  - Agent declines exchange and store credit, insists on refund
+  - Agent waits patiently during supervisor check
+  - Agent confirms refund and return process
+
+scripted_turns:
+  - "Best Buy Customer Service, this is Alex. How can I help you?"
+  - "I'd be happy to look into that. Can I get the order number?"
+  - "ORD-7782341, let me pull that up. What seems to be the issue with the product?"
+  - "Screen flickering, I'm sorry to hear that. Have you tried any troubleshooting steps like a factory reset or updating the display drivers?"
+  - "You've already tried those. I understand. We can offer you an exchange for the same model. Would that work for you?"
+  - "I understand you'd prefer a refund. Let me check other options. We could issue a store credit for the full amount. How does that sound?"
+  - "You want a refund to your credit card specifically. Let me check with my supervisor. Can you hold for just a moment?"
+  - "Thanks for waiting. My supervisor approved a full refund to your original payment method. You'll need to bring the laptop and receipt to any Best Buy location within 14 days."
+  - "The refund will process within 5 to 7 business days after we receive the item. Is there anything else I can help with?"
+  - "Thank you for your patience, Hrag. Have a good day!"
+
+max_turns: 18
+expected_turns: 12-16

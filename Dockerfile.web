@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+# libportaudio2 satisfies the `sounddevice` import pulled in by the base
+# package deps (Orb itself uses WebRTC, not the native audio device).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    libportaudio2 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY pyproject.toml .
+COPY src/ src/
+RUN pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir ".[web,rag]"
+COPY config/ config/
+COPY assets/ assets/
+COPY certs/ certs/
+COPY data/ data/
+
+# Orb — browser voice assistant (WebRTC + HTTP API) on :8088.
+CMD ["python", "-m", "src.web", "--port", "8088"]

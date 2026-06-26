@@ -1,0 +1,12 @@
+[
+  {
+    "name": "qwen3-4b",
+    "engine": "vllm",
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "gpus": "1",
+    "tp": 1,
+    "max_model_len": 4096,
+    "gpu_memory_utilization": 0.85,
+    "raw_devices": true
+  }
+]

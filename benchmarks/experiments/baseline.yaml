@@ -1,0 +1,7 @@
+name: baseline
+description: "Baseline measurement with default config"
+strategy: hypothesis
+suite: basic
+repeat: 5
+overrides: {}
+baseline: auto

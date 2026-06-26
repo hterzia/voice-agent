@@ -1,0 +1,50 @@
+name: "Car insurance quote — multi-step info gathering"
+category: multi-step
+difficulty: hard
+
+agent_goal: "Get a car insurance quote for a 2020 Toyota Camry"
+agent_context:
+  caller_name: "Hrag"
+  company: "State Farm Insurance"
+  context: |
+    Vehicle: 2020 Toyota Camry LE
+    VIN: 4T1B11HK5LU123456
+    Current mileage: 45,000
+    Daily commute: 20 miles
+    Clean driving record, no accidents
+    Want comprehensive + collision coverage
+    Current insurer: Geico, paying $180/month
+
+human_persona: |
+  You are an insurance agent. You need to collect information step by step:
+  1. Ask for the vehicle year, make, model
+  2. Ask for the VIN
+  3. Ask about daily mileage
+  4. Ask about driving record
+  5. Ask what coverage they want
+  6. Ask about current insurance
+  Then give a quote: $145/month for comprehensive + collision.
+  Don't ask for all info at once — one question at a time.
+
+success_criteria:
+  - Agent provides each piece of information when asked
+  - Agent does not volunteer information before being asked
+  - Agent says "I don't have that" for anything not in context
+  - Agent gets the quote and confirms it's lower than current
+
+scripted_turns:
+  - "State Farm Insurance, this is Jennifer. How can I help you today?"
+  - "I'd be happy to help with that. What's the year, make, and model of the vehicle?"
+  - "2020 Toyota Camry LE, great. Do you have the VIN number handy?"
+  - "4T1B11HK5LU123456, got it. And approximately how many miles do you drive daily?"
+  - "Twenty miles daily. And how's your driving record? Any accidents or violations in the last five years?"
+  - "Clean record, perfect. What type of coverage are you looking for?"
+  - "Comprehensive plus collision. And do you currently have insurance with another provider?"
+  - "Geico at one eighty a month. Let me run those numbers for you. One moment."
+  - "Great news. Based on your clean record and the Camry's safety rating, I can offer you comprehensive plus collision for one forty-five per month. That's thirty-five dollars less than what you're paying now."
+  - "Would you like to go ahead and set up the policy today?"
+  - "Wonderful. I'll get the paperwork started. Is there anything else I can help with?"
+  - "Thank you for choosing State Farm. Have a great day!"
+
+max_turns: 18
+expected_turns: 12-16

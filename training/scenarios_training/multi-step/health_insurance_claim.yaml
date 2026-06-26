@@ -1,0 +1,14 @@
+name: "File health insurance claim"
+category: multi-step
+difficulty: hard
+
+agent_goal: "File a claim for a doctor's visit on March 15 at Dr. Patel's office, charge was $180"
+agent_context:
+  caller_name: "Hrag"
+  company: "HealthFirst Insurance"
+  context: "Member ID HF-334455. Visited Dr. Nina Patel on March 15. Paid $180 out of pocket. Has receipt. Plan is HMO-Plus."
+
+human_persona: |
+  You are an insurance claims representative. You need: member ID, date of service, provider name,
+  type of service, amount paid, and whether they have the receipt. Ask each one individually.
+  Then confirm the claim number they'll get (CLM-99281) and timeline (7-10 business days).
