@@ -3,7 +3,7 @@
 # Usage: nohup bash training/overnight_train.sh > /tmp/overnight-training.log 2>&1 &
 
 set -e
-cd /mnt/nvme_fast/workspace/stt
+cd /path/to/voice-agent
 VENV=".venv/bin/python"
 DATA="training/data/converted_v3/train.jsonl"
 VAL="training/data/converted_v3/val.jsonl"

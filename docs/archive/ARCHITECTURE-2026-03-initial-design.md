@@ -1071,7 +1071,7 @@ for the official Qwen3-TTS training code (see Section 7.6).
 python training/record.py                              # → training/clips/
 
 # 2. Transfer to GPU server
-scp -r training/clips/ hrag@gpu-server:/mnt/nvme_fast/stt/training/clips/
+scp -r training/clips/ user@gpu-server:/path/to/voice-agent/training/clips/
 
 # 3. Validate clips + generate manifest (designate clip 1 as reference)
 python training/preprocess.py --ref-clip 1             # → manifest_train.jsonl, manifest_val.jsonl

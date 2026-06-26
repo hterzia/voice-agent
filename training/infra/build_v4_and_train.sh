@@ -6,7 +6,7 @@
 # Usage: bash training/build_v4_and_train.sh
 
 set -e
-cd /mnt/nvme_fast/workspace/stt
+cd /path/to/voice-agent
 
 echo "=== Step 1: Post-process outbound data ==="
 .venv/bin/python -m training.generate_outbound_data post-process \

@@ -555,7 +555,7 @@ def main():
     parser.add_argument("--output", default="training/evaluations/gemma4-bakeoff")
     parser.add_argument("--port", type=int, default=8044)
     parser.add_argument("--image", default="vllm/vllm-openai:gemma4")
-    parser.add_argument("--hf-cache", default="/mnt/nvme_fast/resources/models/hf-cache")
+    parser.add_argument("--hf-cache", default="~/.cache/huggingface-cache")
     parser.add_argument("--scoring-model", default="claude-sonnet-4-6")
     parser.add_argument(
         "--skip-scoring",

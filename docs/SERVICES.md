@@ -145,7 +145,7 @@ python training/tts/record.py --redo 14 27    # re-record specific clips
 
 Transfer clips to server:
 ```bash
-scp -r training/clips/ hrag@<gpu-server>:/mnt/nvme_fast/workspace/stt/training/clips/
+scp -r training/clips/ user@<gpu-server>:/path/to/voice-agent/training/clips/
 ```
 
 ## 5. Training Pipeline

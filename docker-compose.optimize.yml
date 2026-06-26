@@ -58,7 +58,7 @@ x-llm-base: &llm-base
     - CUDA_VISIBLE_DEVICES=0
     - HF_TOKEN=${HF_TOKEN}
   volumes:
-    - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+    - ~/.cache/huggingface-cache:/root/.cache/huggingface
   shm_size: 4g
   restart: unless-stopped
   healthcheck:
@@ -73,7 +73,7 @@ x-tts-base: &tts-base
     context: .
     dockerfile: Dockerfile.tts
   volumes:
-    - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+    - ~/.cache/huggingface-cache:/root/.cache/huggingface
     - ./training/output/checkpoint-epoch-9:/data/lora:ro
   shm_size: 2g
   restart: unless-stopped

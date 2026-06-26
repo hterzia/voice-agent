@@ -1,6 +1,6 @@
 name: "F-150 repetition loop"
 category: regression
-source: "recordings/2026-04-01_23-18-48_outbound_12485742214"
+source: "recordings/2026-04-01_23-18-48_outbound_12485550142"
 description: |
   Agent got stuck repeating "I'm just calling about the Ford F-150 truck"
   6+ times. Also contradicted the caller (they said "blue", agent said "white").

@@ -198,7 +198,7 @@ def main():
     print(f"\nSession summary: {recorded} clips, {total_duration / 60:.1f} minutes total")
     print(f"Files in: {output_dir}/")
     print("\nTo transfer to server:")
-    print(f"  scp -r {output_dir}/ hrag@<gpu-server>:/mnt/nvme_fast/workspace/stt/training/clips/")
+    print(f"  scp -r {output_dir}/ user@<gpu-server>:/path/to/voice-agent/training/clips/")
 
 
 if __name__ == "__main__":

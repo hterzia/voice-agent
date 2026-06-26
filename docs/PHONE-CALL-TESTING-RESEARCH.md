@@ -593,7 +593,7 @@ Use **SIP for development/iteration** (free, fast, good enough for pipeline test
 ### Step 1: Install Dependencies
 
 ```bash
-cd /mnt/nvme_fast/workspace/stt
+cd /path/to/voice-agent
 source .venv/bin/activate
 pip install twilio fastapi uvicorn websockets audioop-lts
 ```

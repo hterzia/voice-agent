@@ -18,7 +18,7 @@ Requires:
   * the LLM server up:   curl -s http://localhost:8012/v1/models
   * a built index:       python -m src.rag build
   * HF_HOME pointed at the shared cache so the embed model is reused:
-        HF_HOME=/mnt/nvme_fast/resources/models/hf-cache .venv/bin/python scripts/rag_demo.py
+        HF_HOME=~/.cache/huggingface-cache .venv/bin/python scripts/rag_demo.py
 """
 
 from __future__ import annotations

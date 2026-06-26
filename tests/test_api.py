@@ -1,7 +1,7 @@
 """Tests for src/web/api.py — HTTP API endpoints for the voice pipeline.
 
 Run with:
-    PYTHONPATH=/mnt/nvme_fast/workspace/stt .venv/bin/pytest tests/test_api.py -v
+    PYTHONPATH=/path/to/voice-agent .venv/bin/pytest tests/test_api.py -v
 """
 
 from __future__ import annotations

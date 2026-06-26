@@ -149,7 +149,7 @@ Expected: `N tests collected` with no error line. Record new total in `bugs.md`.
 - [ ] **Step 1: Confirm Twilio credentials are configured**
 
 ```bash
-grep -A 5 "twilio:" /mnt/nvme_fast/stt/config/settings.yaml | head -10
+grep -A 5 "twilio:" /path/to/voice-agent/config/settings.yaml | head -10
 ```
 
 Expected: `account_sid`, `auth_token`, `phone_number`, `public_url` populated.

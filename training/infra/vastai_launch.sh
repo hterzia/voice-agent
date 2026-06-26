@@ -6,7 +6,7 @@
 
 set -e
 
-WORK_DIR="/mnt/nvme_fast/workspace/stt"
+WORK_DIR="/path/to/voice-agent"
 PACKAGE_DIR="/tmp/vastai_benchmark_package"
 ANTHROPIC_KEY=$(grep ANTHROPIC_API_KEY "$WORK_DIR/.env" | tail -1 | cut -d= -f2)
 

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.11+, sounddevice, silero-vad, NeMo (Nemotron ASR), vLLM, Orpheus TTS, SNAC, janus queues, httpx, asyncio, pyyaml, rnnoise-python
 
-**Reference:** Full architecture at `/mnt/nvme_fast/stt/ARCHITECTURE.md`
+**Reference:** Full architecture at `/path/to/voice-agent/ARCHITECTURE.md`
 
 ---
 

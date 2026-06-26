@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-os.environ.setdefault("HF_HOME", "/mnt/nvme_fast/resources/models/hf-cache")
+os.environ.setdefault("HF_HOME", "~/.cache/huggingface-cache")
 INDEX_DIR = ROOT / "data" / "knowledge" / "index"
 
 # (query, [acceptable top-level symptoms]) — colloquial, the hard cases.

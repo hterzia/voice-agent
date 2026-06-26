@@ -149,7 +149,7 @@ def test_transport_protocol_has_required_attrs():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_protocols.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_protocols.py -v`
 Expected: FAIL — `ModuleNotFoundError: No module named 'src.telephony.protocols'`
 
 - [ ] **Step 3: Implement protocols.py**
@@ -241,12 +241,12 @@ class Transport(Protocol):
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_protocols.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_protocols.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 5: Run full test suite to verify no regressions**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 6: Commit**
@@ -334,7 +334,7 @@ def test_settings_load_with_twilio(tmp_path):
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_config.py -v -k "transport or twilio or backward"`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_config.py -v -k "transport or twilio or backward"`
 Expected: FAIL — attributes don't exist yet
 
 - [ ] **Step 3: Add TwilioTransportConfig and update PhoneConfig in src/config.py**
@@ -381,12 +381,12 @@ Add under the existing phone: section (after recording_dir):
 
 - [ ] **Step 5: Run tests**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_config.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_config.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 6: Run full suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 7: Commit**
@@ -545,7 +545,7 @@ def test_summary(mock_call):
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_active_call.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_active_call.py -v`
 Expected: FAIL — module not found
 
 - [ ] **Step 3: Implement active_call.py**
@@ -677,12 +677,12 @@ class ActiveCall:
 
 - [ ] **Step 4: Run tests**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_active_call.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_active_call.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 5: Full suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 6: Commit**
@@ -919,7 +919,7 @@ async def test_get_call():
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_call_manager.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_call_manager.py -v`
 Expected: FAIL — module not found
 
 - [ ] **Step 3: Implement call_manager.py**
@@ -941,12 +941,12 @@ The implementation should:
 
 - [ ] **Step 4: Run tests**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_call_manager.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_call_manager.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 5: Full suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 6: Commit**
@@ -1122,7 +1122,7 @@ async def test_not_available_when_busy():
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_adb_transport.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_adb_transport.py -v`
 Expected: FAIL
 
 - [ ] **Step 3: Implement adb_transport.py**
@@ -1144,12 +1144,12 @@ The `_poll_loop` should:
 
 - [ ] **Step 4: Run tests**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_adb_transport.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_adb_transport.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 5: Full suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 6: Commit**
@@ -1367,7 +1367,7 @@ async def test_disconnect_fires_callback():
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_twilio_bridge.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_twilio_bridge.py -v`
 Expected: FAIL
 
 - [ ] **Step 3: Implement twilio_bridge.py**
@@ -1390,12 +1390,12 @@ Key implementation details:
 
 - [ ] **Step 4: Run tests**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_twilio_bridge.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_twilio_bridge.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 5: Full suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 6: Commit**
@@ -1576,7 +1576,7 @@ async def test_status_callback_cleans_orphaned_future():
 
 - [ ] **Step 2: Run to verify failure**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_twilio_transport.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_twilio_transport.py -v`
 Expected: FAIL
 
 - [ ] **Step 3: Implement twilio_transport.py**
@@ -1602,12 +1602,12 @@ The WebSocket handler MUST stay alive (await bridge_done) — see spec section o
 
 - [ ] **Step 5: Run tests**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_twilio_transport.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_twilio_transport.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 6: Full suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 7: Commit**
@@ -1741,12 +1741,12 @@ Modify `src/telephony/api.py`:
 
 - [ ] **Step 3: Run tests**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/test_phone_api.py tests/test_operator.py -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/test_phone_api.py tests/test_operator.py -v`
 Expected: ALL PASS
 
 - [ ] **Step 4: Full suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -x -q`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -x -q`
 Expected: 700+ passed
 
 - [ ] **Step 5: Commit**
@@ -1778,7 +1778,7 @@ Keep backward compat: if no multi-transport config detected, fall back to existi
 
 - [ ] **Step 2: Test manually with ADB config only**
 
-Run: `cd /mnt/nvme_fast/stt && python -m src.telephony --help`
+Run: `cd /path/to/voice-agent && python -m src.telephony --help`
 Expected: starts without errors (even without ADB device — should log warning)
 
 - [ ] **Step 3: Test with Twilio config**
@@ -1800,19 +1800,19 @@ git commit -m "feat(telephony): multi-transport entry point with auto-detection"
 
 - [ ] **Step 1: Run full test suite**
 
-Run: `cd /mnt/nvme_fast/stt && python -m pytest tests/ -v`
+Run: `cd /path/to/voice-agent && python -m pytest tests/ -v`
 Expected: ALL tests pass (original 699 + new tests)
 
 - [ ] **Step 2: Verify gateway.py is not imported by new code**
 
 The old `PhoneGateway` should not be imported by any new module. It stays as a reference file.
 
-Run: `cd /mnt/nvme_fast/stt && grep -r "from src.telephony.gateway" src/telephony/ --include="*.py" | grep -v gateway.py | grep -v __pycache__`
+Run: `cd /path/to/voice-agent && grep -r "from src.telephony.gateway" src/telephony/ --include="*.py" | grep -v gateway.py | grep -v __pycache__`
 Expected: No output (nothing imports from gateway.py)
 
 - [ ] **Step 3: Verify protocol conformance**
 
-Run: `cd /mnt/nvme_fast/stt && python -c "from src.telephony.protocols import CallBridge; from src.telephony.bridge import PhoneAudioBridge; print('ADB bridge conforms:', isinstance(PhoneAudioBridge, type))"`
+Run: `cd /path/to/voice-agent && python -c "from src.telephony.protocols import CallBridge; from src.telephony.bridge import PhoneAudioBridge; print('ADB bridge conforms:', isinstance(PhoneAudioBridge, type))"`
 
 - [ ] **Step 4: Commit all and tag**
 

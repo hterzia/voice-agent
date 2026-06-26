@@ -28,7 +28,7 @@ services:
       - CUDA_VISIBLE_DEVICES=0
       - HF_TOKEN=${HF_TOKEN}
     volumes:
-      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      - ~/.cache/huggingface-cache:/root/.cache/huggingface
     shm_size: 4g
     restart: unless-stopped
     healthcheck:
@@ -77,7 +77,7 @@ services:
       - CUDA_VISIBLE_DEVICES=0
       - HF_TOKEN=${HF_TOKEN}
     volumes:
-      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      - ~/.cache/huggingface-cache:/root/.cache/huggingface
     shm_size: 8g
     restart: unless-stopped
     healthcheck:
@@ -125,7 +125,7 @@ services:
       - CUDA_VISIBLE_DEVICES=0
       - HF_TOKEN=${HF_TOKEN}
     volumes:
-      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      - ~/.cache/huggingface-cache:/root/.cache/huggingface
       - ./training/output/checkpoint-epoch-9:/data/lora:ro
     shm_size: 4g
     restart: unless-stopped
@@ -163,7 +163,7 @@ services:
       - CUDA_VISIBLE_DEVICES=0
       - HF_TOKEN=${HF_TOKEN}
     volumes:
-      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      - ~/.cache/huggingface-cache:/root/.cache/huggingface
     shm_size: 4g
     restart: unless-stopped
     healthcheck:
@@ -205,7 +205,7 @@ services:
       - ./data:/app/data
       # bge-base embedding model for the knowledge-base RAG tool (reuse the
       # shared HF cache so it isn't re-downloaded per container).
-      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      - ~/.cache/huggingface-cache:/root/.cache/huggingface
       # Firecrawl CLI credentials so the web_search tool can authenticate.
       - ${HOME}/.config/firecrawl-cli:/root/.config/firecrawl-cli:ro
     network_mode: host
@@ -249,7 +249,7 @@ services:
       # host with `python -m src.rag build` and restart — no image rebuild).
       - ./data:/app/data
       # bge-base embedding model for the knowledge-base RAG tool.
-      - /mnt/nvme_fast/resources/models/hf-cache:/root/.cache/huggingface
+      - ~/.cache/huggingface-cache:/root/.cache/huggingface
       # Firecrawl CLI credentials so the web_search tool can authenticate.
       - ${HOME}/.config/firecrawl-cli:/root/.config/firecrawl-cli:ro
     network_mode: host

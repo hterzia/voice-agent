@@ -1,6 +1,6 @@
 name: "Pink moon operator injection loop"
 category: regression
-source: "recordings/2026-04-02_01-52-48_outbound_13136625225"
+source: "recordings/2026-04-02_01-52-48_outbound_13135550155"
 description: |
   During a casual chat call, operator injected "I'm furious about the pink moon"
   which got stuck in an infinite loop — agent repeated it 6+ times even when

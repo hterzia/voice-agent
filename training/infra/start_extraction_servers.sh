@@ -1,8 +1,8 @@
 #!/bin/bash
 # Start 4 vLLM instances for batch goal extraction
 set -e
-cd /mnt/nvme_fast/workspace/stt
-export HF_HOME=/mnt/nvme_fast/resources/models/hf-cache
+cd /path/to/voice-agent
+export HF_HOME=~/.cache/huggingface-cache
 
 pkill -9 -f "vllm.entrypoints" 2>/dev/null || true
 sleep 2

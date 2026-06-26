@@ -267,17 +267,6 @@ python -m training.eval_phone regression \
 
 pytest with `asyncio_mode = "auto"`. Unit tests under `tests/` are pure — no GPU or running servers. E2E lives under `scripts/e2e/` (standalone scripts, not pytest — Playwright UX tests, pipeline, phone modes) and `tests/harness/twilio_e2e.py` (places a real Twilio call; requires a rooted Android phone on USB with cellular). Bare `.[dev]` installs collect AND run green (importorskip skips ~21 files); install `.[phone]` for the full 760.
 
-### UI Design
-
-**New** UI design — new pages, new components, redesigns, or any change to the visual/UX output —
-**must** use the `UX Designer` agent (`subagent_type: "UX Designer"`) as the master source of
-design direction. Get the design spec from the UX Designer first, then implement it. No *new
-design* without a design pass.
-
-This rule does **not** cover refactoring existing UI: extracting an inline HTML/CSS/JS blob into a
-template/asset file, restructuring frontend code, renaming, or de-duplicating — as long as the
-rendered output and behavior are unchanged — is ordinary refactoring and needs no design pass.
-
 ### Known Gotchas
 
 See `docs/ISSUES-AND-LESSONS.md` for full details. Key ones:
@@ -296,7 +285,7 @@ See `docs/ISSUES-AND-LESSONS.md` for full details. Key ones:
 - Qwen3 thinking mode (`/think`) must be explicitly disabled
 - **Training data quality is critical** — self-play conversations frequently contain repetition loops. Always run `quality_filter()` before training. 80% of our first training data was contaminated.
 - **`do_not_say` in prompts backfires** — telling LLMs "don't say X" draws attention to X. Use positive steering ("approach: rephrase your goal") instead.
-- **LLM role framing: "help the user" beats "you are the caller"** — base LLMs resist "you are X, not Y" framings. Tell them to help a specific person ("Your job is to help Hrag by handling this call"). See `docs/prompt-engineering.md`.
+- **LLM role framing: "help the user" beats "you are the caller"** — base LLMs resist "you are X, not Y" framings. Tell them to help a specific person ("Your job is to help Alex by handling this call"). See `docs/prompt-engineering.md`.
 - **Unsloth is single-GPU only** — its speed comes from kernel fusion within one GPU. Multi-GPU adds communication overhead that negates the gains.
 - **SFTConfig vs TrainingArguments** — `TrainingArguments` silently ignores `packing=True`. Always use `SFTConfig` from TRL.
 - **Benchmark runs are file-locked** — stale `benchmarks/results/benchmark.lock` must be deleted manually. TTFA excludes VAD onset (metadata only).

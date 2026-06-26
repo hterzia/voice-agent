@@ -5,7 +5,7 @@ Fine-tune Qwen3-TTS 1.7B with LoRA to clone your voice.
 ## Prerequisites
 
 ```bash
-cd /mnt/nvme_fast/workspace/stt
+cd /path/to/voice-agent
 .venv/bin/pip install -e ".[finetune]"
 ```
 
@@ -23,7 +23,7 @@ python training/record_web.py --batches 1,12,5,3
 pip install sounddevice soundfile numpy
 python training/record.py --batch 1    # then --batch 12, etc.
 # Transfer to server
-scp -r training/clips/ hrag@<gpu-server>:/mnt/nvme_fast/workspace/stt/training/clips/
+scp -r training/clips/ user@<gpu-server>:/path/to/voice-agent/training/clips/
 ```
 
 **What to record:**
